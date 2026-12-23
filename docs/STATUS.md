@@ -1,3 +1,72 @@
 # Wangan Midnight — development status
 
-Set up on 23 December 2026. No disc has been examined yet.
+23 December 2026. Early development, no release. Everything below was run headless on Linux x64 with the
+**software renderer**, from an empty (unformatted) memory card. "Seen" means that a saved capture shows it.
+
+## Disc
+
+| Item | Value |
+| --- | --- |
+| Boot program | `SLPS_201.85`, version 1.02, NTSC, 2,084,016 bytes, entry `0x00100008` |
+| Program SHA-256 | `83b38461cea7750f4fc9952cc72514d944319a342b8d70ec67caf28d6a8afe9c` |
+| Image SHA-256 | `1926b1c5fce96fb81c79f375e5eda03421bfa88d74727539bd63d3821bae7adb` (1,943,984,128 bytes) |
+| Contents | 55 files, one layer, 13 IRX modules plus `IOPRP242.IMG`, movies `WAN.PSS` and `WANCSEND.PSS`, no second program |
+
+The image is complete: it covers its declared volume, no file is empty or cut off, and the last entry of `CDDATA.LOC`
+ends exactly at the end of `CDDATA.000`. The download was small because `DUMMY.DAT` (1.3 GB) is all zeros. There was no
+reference checksum to compare with, so I cannot tell whether that file held other filler on the pressed disc.
+
+## Translation
+
+280,074 instructions, 2,608 functions, 24,288 entries, 71 units. No rejected seeds and no unsupported instructions.
+No run below reached untranslated EE code. 55 recorded VU1 programs give 97 compiled programs, 42 of them jump targets.
+
+## First failure and fix
+
+The first boot stayed black for ever. `ILSAMPLE.IRX` starts the i.LINK port while loading, and `ILINK.IRX` waited for an
+interrupt that the runtime never raised, then for a valid node ID. `patches/ilink-interrupt.patch` supplies both.
+Before: 20 of 20 captures black. After: the game boots with the same input.
+
+## Seen
+
+* Genki logo, caution screen, memory card prompt, opening movie to frame 4400, title, main menu.
+* AC Scenario: maker, car, colour and transmission selection, name entry, course and time selection.
+* First encounter, stage 1, Kandabashi at 23:00: toll gate scene, dialogue, free drive with countdown, introduction of
+  Ota Kazuo (RX-7 typeRS), 3-2-1 start, battle, closing line, YOU LOSE, continue countdown, scenario menu.
+* Battle gauge: both fill at the start. While the rival leads, the player's gauge turns orange and drains to empty,
+  which ends the battle. The rival's gauge stayed full.
+* Night visibility at 640x448: road, barriers, lane markings, buildings, mirror and rival are readable, also in a tunnel.
+  The HUD digits have all their rows.
+* Holding Cross accelerates (up to 182 km/h in a capture). Left taps move the car from the right wall to the left wall.
+
+Captures with compiled VU programs are identical to the interpreted ones: 20 of 20 in the menus, 17 of 17 up to the
+battle start. Hashes are in `tests/references/`.
+
+## Not seen or not tested
+
+* The player taking the lead, the rival's gauge draining, a win, later stages, Mission mode, replays, the ending movie.
+* Sound of any kind, movie sync, frame rate and pacing. The server is shared, so its run times prove nothing.
+* The graphics card renderer, a window, Windows or macOS builds, a live controller, analog pressure, wheels.
+* Formatting a card, saving and loading.
+* i.LINK Battle mode. The patch answers like a console with no cable. The driver still prints `sce1394SbEui64(): failed -1`.
+* A comparison with a console or PCSX2. "Readable" is my reading of the captures, not a match against a reference.
+
+## What carries over from Tokyo Xtreme Racer Zero
+
+* Shared: the general runtime patches (through the Tourist Trophy stack in `patches/order.txt`), content-based disc
+  recognition and the `CDDATA.LOC`/`CDDATA.000` archive layout.
+* Not needed so far: `txrz-hud.patch`. It matches Zero's own counter textures, and the digits here are complete.
+* Left out for now, optional: wide race camera, texture filtering, achievements.
+* `riding-input.patch` adds Tourist Trophy's B and Z keys. Later patches depend on it. Replace those bindings before a release.
+
+## Reproduce
+
+    tools/port.sh game.iso --no-explore
+    python3 tools/run.py card-prompt --frames 720 --every 120 --live --save 700
+
+Continue with `--from`. The full input route is in [ACCEPTANCE.md](ACCEPTANCE.md).
+
+## Next step
+
+Win the first battle: script steering from the `battle-start` state so that the player passes the rival, and check that
+the rival's gauge drains and the story continues. Then repeat the battle with the graphics card renderer and with audio capture.
