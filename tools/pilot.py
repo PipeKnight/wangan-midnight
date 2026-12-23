@@ -3,7 +3,7 @@
 snap FIRST LAST STEP   hold the accelerator and save guest memory every STEP frames, to find addresses
 log                    leave the pad alone and write every car's position to cars.txt
 race LINE [PACE] [LOOK] [RIVAL]   follow LINE from tools/road.py; PACE scales the rival's best speed there, LOOK is the
-                       preview in s, RIVAL the slot of the rival's car (1 in stage 1, 2 in stage 2)
+                       preview in s, RIVAL the slot of the rival's car (1 or 2, see docs/STATUS.md)
 """
 import math
 from pathlib import Path
@@ -33,8 +33,17 @@ class Hook:
         self.commands.write(b"G" + struct.pack("<HBB", buttons, stick, brake))
 
 
-def cars(hook):
-    data = hook.read(CARS, STRIDE * COUNT)
+def table(hook, line):
+    """The car table sits a few words lower in Time Attack. Take the address that puts the player on the road."""
+    for shift in (0, -0x20, -0x30, -0x10, 0x10, 0x20):
+        x, _, z = struct.unpack("<3f", hook.read(CARS + shift, 12))
+        if min(math.dist(point, (x, z)) for point in line.points) < 15:
+            return CARS + shift
+    return None
+
+
+def cars(hook, address=CARS):
+    data = hook.read(address, STRIDE * COUNT)
     return [struct.unpack_from("<3f", data, i * STRIDE) for i in range(COUNT)]
 
 
@@ -116,11 +125,12 @@ def race(hook, folder, path, pace=1.0, look=0.35, rival=1):
     pace, look, rival = float(pace), float(look), int(rival)
     line = Line(path)
     last = yaw = before = None
-    rate = 0.0
+    rate, address = 0.0, None
     shift, stuck, back, held = 0.0, 0, 0, None
     with open(folder / "inputs.txt", "w") as inputs, open(folder / "pilot.txt", "w") as out, open(folder / "cars.txt", "w") as track:
         while (frame := hook.frame()) is not None:
-            data = cars(hook)
+            address = address or table(hook, line)
+            data = cars(hook, address or CARS)
             track.write(f"{frame} " + " ".join(f"{v:.2f}" for car in data for v in car) + "\n")
             spots = [(x, z) for x, _, z in data]
             me = spots[0]
@@ -143,17 +153,20 @@ def race(hook, folder, path, pace=1.0, look=0.35, rival=1):
                 gap = (spot[0] - me[0]) * math.cos(yaw) + (spot[1] - me[1]) * math.sin(yaw)
                 closing = v - math.dist(spot, before[i]) * 60
                 wait = max(0.0, gap - 5) / max(closing, 0.1)
-                if gap < -5 or (wait > 6 and gap > 12):
+                if gap < -5 or (wait > 6 and gap > 12) or (closing < 1 and gap > 7):  # do not weave behind a car that is not getting closer
                     continue
                 near = min(range(at, min(len(line.points), at + 115)), key=lambda k: math.dist(line.points[k], spot))
                 if abs(offset := line.side(near, spot)) < 10:
-                    blocks.append((offset, math.exp(-min(wait, 6) / 2.5)))
+                    blocks.append((offset, math.exp(-min(wait, 6) / 2.5), gap))
             before = spots
             if line.room[at]:
-                rooms = line.room[at:at + 50]
+                rooms = line.room[at:at + max(50, int(v * 1.5))]  # three seconds, so that a lane that ends is left in time
                 low, high = max(r[0] for r in rooms), min(r[1] for r in rooms)
             spots_wide = [low + 0.4 * k for k in range(int(max(0.0, high - low) / 0.4) + 1)]
-            want = min(spots_wide, key=lambda s: abs(s) + 0.4 * abs(s - here) + sum(60 * near * max(0.0, 2.9 - abs(s - b)) for b, near in blocks))
+            def cost(s):
+                through = sum(80 for b, _, gap in blocks if gap < 6 + 0.6 * v and min(s, here) + 1 < b < max(s, here) - 1)
+                return abs(s) + 0.4 * abs(s - here) + through + sum(60 * near * max(0.0, 2.9 - abs(s - b)) for b, near, _ in blocks)
+            want = min(spots_wide, key=cost)
             shift += max(-0.09, min(0.09, want - shift))
             limit, gone = 99.0, 0.0
             for i in range(at, len(line.points) - 1):
@@ -162,6 +175,8 @@ def race(hook, folder, path, pace=1.0, look=0.35, rival=1):
                 gone += 2
                 if gone > 260:
                     break
+            if cost(want) > 80:  # no clear lane: follow instead of hitting someone
+                limit = min(limit, v - 1)
             stick = steer(line, me, yaw, rate, v, shift, look) if yaw is not None else 128
             buttons = SQUARE if v > limit + 2 else CROSS if v < limit else 0
             stuck = stuck + 1 if v < 2 and at > 5 else 0
@@ -175,7 +190,7 @@ def race(hook, folder, path, pace=1.0, look=0.35, rival=1):
                 held = buttons, stick
                 inputs.write(f"{frame} {buttons} {stick}\n")
             if frame % 30 == 0:
-                out.write(f"{frame} at {at}/{len(line.points)} v {v * 3.6:.0f} limit {limit * 3.6:.0f} off {line.side(at, me):.1f} blocks {[round(b, 1) for b, _ in blocks]} room {low:.1f},{high:.1f} shift {shift:.1f} "
+                out.write(f"{frame} at {at}/{len(line.points)} v {v * 3.6:.0f} limit {limit * 3.6:.0f} off {line.side(at, me):.1f} blocks {[round(b, 1) for b, _, _ in blocks]} room {low:.1f},{high:.1f} shift {shift:.1f} "
                           f"stick {stick} buttons {buttons:04x} rival {math.dist(me, spots[rival]):.0f}\n")
 
 
