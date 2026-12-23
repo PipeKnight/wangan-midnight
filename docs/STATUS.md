@@ -108,6 +108,11 @@ Same state (`pre-battle`), same input, 34 captures through battle and result scr
 is bit-identical. In the worst one 0.05% of the pixels differ, visible as thin vertical slivers in the digits of the
 result screen. In the median capture 0.003% of the pixels differ by more than 8 levels.
 
+The same check on Route 11 (the whole stage 3 win from `pre-third`, 35 captures): again none is bit-identical, at most 0.06% of
+the pixels differ, and in the median capture 0.003% differ by more than 8 levels. In the three pictures I looked at most
+closely, the densest differences are single pixel columns in overlay text and signs. In the worst driving picture 120 pixels
+differ by more than 8 levels. Both runs show the same battle and result.
+
 ## Not seen or not tested
 
 * Stage 4 and later, a finished mission, Time Attack driving, replays, the ending movie.
@@ -133,5 +138,5 @@ Continue with `--from`. The full input route is in [ACCEPTANCE.md](ACCEPTANCE.md
 
 ## Next step
 
-Compare the renderers on Route 11, then win the first mission (empty Reina's gauge in 99 seconds) and go on to stage 4 from
+Win the first mission (empty Reina's gauge in 99 seconds) and go on to stage 4 from
 the state after the stage 3 win. Listen to the recorded battle.

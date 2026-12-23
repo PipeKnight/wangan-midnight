@@ -7,7 +7,7 @@
 | Story encounter from dialogue to result | Passed for stages 1 to 3, each lost and won |
 | Battle gauge | Passed: both drains, lead change, and a win by emptying the rival's gauge |
 | Night visibility | Readable in captures. Reference comparison open |
-| Graphics card renderer | Same scene matches the software renderer to 0.05% of pixels |
+| Graphics card renderer | C1 and Route 11 battles match the software renderer to 0.06% of pixels |
 | Sound | Captured, no gaps or clicks by measurement. Listening open |
 | Window, pacing | Open |
 | Save, reload, card format | Format, save, cold boot, load and overwrite passed. None of the four screens opened after a restart shows the stage wins |
