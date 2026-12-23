@@ -44,7 +44,7 @@ def main():
             v = math.dist((a[4], a[6]), (b[4], b[6])) * 60 / (b[0] - a[0])
             spot = (a[4] + b[4]) / 2, (a[6] + b[6]) / 2
             near = min(range(n), key=lambda k: (line.points[k][0] - spot[0]) ** 2 + (line.points[k][1] - spot[1]) ** 2)
-            if v < 90 and math.dist(line.points[near], spot) < 9:
+            if v < 110 and math.dist(line.points[near], spot) < 9:
                 for k in range(max(0, near - 3), min(n, near + 4)):
                     best[k] = max(best[k], v)
         for r in table[::6]:

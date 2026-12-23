@@ -82,7 +82,12 @@ class Line:
                 self.bend[i] = self.curve(i)
 
     def locate(self, where):
-        window = range(len(self.points)) if self.at is None else range(max(0, self.at - 10), min(len(self.points), self.at + 60))
+        if self.at is None:  # a lap passes the start twice: take the first of equally near points
+            gaps = [math.dist(point, where) for point in self.points]
+            near = min(gaps)
+            self.at = next(i for i, gap in enumerate(gaps) if gap < near + 3)
+            return self.at
+        window = range(max(0, self.at - 10), min(len(self.points), self.at + 60))
         self.at = min(window, key=lambda i: math.dist(self.points[i], where))
         return self.at
 

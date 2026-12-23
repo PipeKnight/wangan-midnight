@@ -79,7 +79,11 @@ stopped by my time limit. Below about 25% the gauge flashes, so `tools/gauge.py`
 
 Open from the start. Series 1 (Asakura Akio in the S30 Z against Akikawa Reina): story text, garage dialogue, then a battle on the
 Rainbow Bridge with the goal of emptying her gauge in time. With Cross held the car reaches 220 km/h in a capture and answers
-to two steering inputs. It then runs along the wall. The mission was not finished.
+to two steering inputs. It then runs along the wall.
+
+With the pilot the first mission is won: Reina's gauge runs empty with 26 seconds left, MISSION CLEAR!, about 69% of the player's
+gauge left. Two attempts in the same round won, five before them failed. Replaying the pad input alone
+(`tests/inputs/mission1-win.txt`) gives 36 of 36 identical captures. After EXIT the story continues with a dialogue.
 
 ## Memory card
 
@@ -115,7 +119,7 @@ differ by more than 8 levels. Both runs show the same battle and result.
 
 ## Not seen or not tested
 
-* Stage 4 and later, a finished mission, Time Attack driving, replays, the ending movie.
+* Stage 4 and later, later missions, a finished Time Attack lap, replays, the ending movie.
 * Sound by ear, movie sync, frame rate and pacing. The server is shared, so its run times prove nothing.
 * A window, Windows or macOS builds, a live controller, analog pressure, wheels.
 * i.LINK Battle mode. The patch answers like a console with no cable. The driver still prints `sce1394SbEui64(): failed -1`.
@@ -138,5 +142,4 @@ Continue with `--from`. The full input route is in [ACCEPTANCE.md](ACCEPTANCE.md
 
 ## Next step
 
-Win the first mission (empty Reina's gauge in 99 seconds) and go on to stage 4 from
-the state after the stage 3 win. Listen to the recorded battle.
+Save after the first mission and look for it after a restart, finish stage 4 and a Time Attack lap. Listen to the recorded battle.
