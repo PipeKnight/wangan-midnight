@@ -64,7 +64,22 @@ the battle (`tests/inputs/stage2-win.txt`) gives 34 of 34 identical captures, th
 stopped that run at frame 22050 on the busy server. By then the story had gone on: search, introduction of Masaki (RX-7
 typeRS FD3S), dialogue and the start of stage 3 on Route 11.
 
-Every rival keeps his own slot in the car table: slot 1 in stage 1, slot 2 in stage 2.
+The rival was in slot 1 of the car table in stage 1 and in slot 2 in stages 2 and 3.
+
+## Third encounter: a win by emptying the gauge
+
+Stage 3, Masaki, RX-7 typeRS FD3S, Route 11 and the Bayshore line. The player passes for good at about frame 24400, the rival's
+gauge runs empty and the battle ends **before the timer**: clear time 1'09"183, 45.8% SP left, rank B. Replaying the pad input
+alone (`tests/inputs/stage3-win.txt`) gives 35 of 35 identical captures.
+
+Five attempts: one win on time (3.5% SP left, rank E), this win, two losses (rival's gauge at about 23% and at 78%), and one
+stopped by my time limit. Below about 25% the gauge flashes, so `tools/gauge.py` is unreliable there and I read the pictures.
+
+## Mission mode
+
+Open from the start. Series 1 (Asakura Akio in the S30 Z against Akikawa Reina): story text, garage dialogue, then a battle on the
+Rainbow Bridge with the goal of emptying her gauge in time. With Cross held the car reaches 220 km/h in a capture and answers
+to two steering inputs. It then runs along the wall. The mission was not finished.
 
 ## Memory card
 
@@ -73,9 +88,13 @@ data was loaded and skips the format question. Saving again right after that loa
 same five files byte for byte (`tools/card.py`).
 
 The save differs from one made without playing in six data bytes of the scenario file (`0x6F0`) and one of the time
-attack file, plus their checksums. The six bytes return after the reload. They appear in memory only after the session
-ended (stage 1 won, stage 2 lost), and I do not know what they mean. The scenario menu offers no way to resume at
-stage 2, and RECORDS still shows only the built-in times, so **no screen shows the stage 1 win after a restart**.
+attack file, plus their checksums. The six bytes return after the reload and appear in memory only after a session has ended.
+
+I saved again after a session with stages 1 and 2 won and stage 3 lost, restarted from that card and opened AC Scenario Records,
+the first page of Time Attack Records, Game Option and the Replay Theater menu. **None of them shows a stage win.** The
+scenario starts again at the car selection. The card does change with the wins: a counter at `0x6F4` went from 4461 to 8693,
+about 70 seconds of frames for the extra stage, and a byte in the time attack file (`0x4B4`) went from 2 to 3, the stage
+reached. That fits an arcade mode that keeps only finished runs, but I have not confirmed what either value means.
 
 ## Sound of the winning battle
 
@@ -91,7 +110,7 @@ result screen. In the median capture 0.003% of the pixels differ by more than 8 
 
 ## Not seen or not tested
 
-* A win by emptying the rival's gauge, a win in stage 3 or later, Mission mode, replays, the ending movie.
+* Stage 4 and later, a finished mission, Time Attack driving, replays, the ending movie.
 * Sound by ear, movie sync, frame rate and pacing. The server is shared, so its run times prove nothing.
 * A window, Windows or macOS builds, a live controller, analog pressure, wheels.
 * i.LINK Battle mode. The patch answers like a console with no cable. The driver still prints `sce1394SbEui64(): failed -1`.
@@ -114,5 +133,5 @@ Continue with `--from`. The full input route is in [ACCEPTANCE.md](ACCEPTANCE.md
 
 ## Next step
 
-Win stage 3 (Masaki, RX-7 typeRS FD3S, Route 11) and look for a win that empties the rival's gauge. Listen to the recorded
-battle. `second-win` saved no state, so replay `tests/inputs/stage2-win.txt` with `--save` first.
+Compare the renderers on Route 11, then win the first mission (empty Reina's gauge in 99 seconds) and go on to stage 4 from
+the state after the stage 3 win. Listen to the recorded battle.

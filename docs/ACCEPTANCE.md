@@ -4,13 +4,14 @@
 | --- | --- |
 | Disc recognised by contents, unrelated and truncated images rejected | Real disc passes. Rejections tested on synthetic images |
 | Boot to title and menu | Passed, software renderer |
-| Story encounter from dialogue to result | Passed for stages 1 and 2, each lost once and won on time |
-| Battle gauge | Player's drain, lead change and rival's drain passed. Emptying the rival's gauge open |
+| Story encounter from dialogue to result | Passed for stages 1 to 3, each lost and won |
+| Battle gauge | Passed: both drains, lead change, and a win by emptying the rival's gauge |
 | Night visibility | Readable in captures. Reference comparison open |
 | Graphics card renderer | Same scene matches the software renderer to 0.05% of pixels |
 | Sound | Captured, no gaps or clicks by measurement. Listening open |
 | Window, pacing | Open |
-| Save, reload, card format | Format, save, cold boot, load and overwrite passed. No screen shows the stage win after a restart |
+| Save, reload, card format | Format, save, cold boot, load and overwrite passed. None of the four screens opened after a restart shows the stage wins |
+| Mission mode | Drives. Finishing a mission open |
 | Classic pad, racing triggers, wheels, force feedback | Open (`LGDEV.IRX` suggests a Logitech wheel driver) |
 | Packages for Windows, Linux and macOS, RecompLauncher score | Open |
 
@@ -32,5 +33,10 @@
 | `second-win` | `pre-second` | `tests/inputs/stage2-win.txt`, `--timeout` above 1300 on a busy server | |
 | `card-save` | `lose-second` | 19740 down, 19790 cross, 19920 left, 19960 cross | |
 | `card-round` | cold boot, `--card card-save` | 1000/1300/1600/1900 start, 2200 cross, 2350 down, 2400 cross, 2530 left, 2570 cross | |
+| `pre-third` | `second-mid` (state of the stage 2 replay at 16600) | `tests/inputs/stage2-win.txt` | 21700 |
+| `third-win` | `pre-third` | `tests/inputs/stage3-win.txt` | 26850 |
+| `rival3-log` | `pre-third` | none | 26400 |
+| `card-two` | `rival3-log` | 26440 down, 26490 cross, 26620 left, 26660 cross | |
+| `mission-drive` | cold boot, `--card card-save` | 1000/1300 start, 1500 right, 1640/1900/2200/2500/2800 cross, cross every 120 from 3400 to 5920, 6130 cross held, stick 60 at 6900 and 200 at 7200 for 25 frames | 6100 |
 
 Every press lasts 6 frames unless noted.
