@@ -43,6 +43,7 @@ def main():
     parser.add_argument("--save", type=int, metavar="FRAME", help="save a state at this frame")
     parser.add_argument("--columns", type=int, default=5)
     parser.add_argument("--live", action="store_true", help="translate unknown EE code during the run instead of stopping")
+    parser.add_argument("--gpu", action="store_true", help="render on the graphics card; needs a gpu slot")
     parser.add_argument("--timeout", type=int, default=1500)
     parser.add_argument("--trace", action="append", default=[], help="extra runner flag, e.g. --trace=--trace-iop")
     args = parser.parse_args()
@@ -65,7 +66,8 @@ def main():
         for value in values:
             command += [flag, value]
     env = {k: v for k, v in os.environ.items() if not k.startswith("PS2_")}
-    env.update(PS2_VU_RECORD=str(GAME / "vu1"), PS2_VU0_RECORD=str(GAME / "vu0"),
+    # The shared server keeps the graphics card for "gpu" jobs. The software renderer is also the deterministic reference.
+    env.update(PS2_GS="gpu" if args.gpu else "soft", PS2_VU_RECORD=str(GAME / "vu1"), PS2_VU0_RECORD=str(GAME / "vu0"),
                PS2_EE_LIVE=str(ROOT / "local/ee") if args.live else "0")
     began = time.monotonic()
     with (out / "run.log").open("wb") as log:
@@ -74,13 +76,15 @@ def main():
     stop = re.search(r"\[ee\] (?:stopped after|halted).*", text)
     files = sorted(out.glob("frame_*.ppm"))
     (out / "SHA256SUMS").write_text("".join(f"{hashlib.sha256(f.read_bytes()).hexdigest()}  {f.name}\n" for f in files))
+    # A black or single-colour run still reaches the frame limit; never report that as a success.
+    visible = [f.name for f in files if len(set(f.read_bytes()[15:])) > 1]
     if files:
         sheet(files, out / "sheet.png", args.columns)
     misses = (out / "misses.txt").read_text().split() if (out / "misses.txt").exists() else []
     complete = bool(stop) and "frame limit reached" in stop[0]
     print(f"{args.name}: exit {code}, {stop[0] if stop else 'no stop line'}, {len(files)} captures "
-          f"({len({l[:64] for l in (out / 'SHA256SUMS').read_text().splitlines()})} distinct), misses {misses[:8]}, {time.monotonic() - began:.0f} s")
-    sys.exit(0 if complete and not code and files and not misses else 1)
+          f"({len({l[:64] for l in (out / 'SHA256SUMS').read_text().splitlines()})} distinct, {len(visible)} with a picture), misses {misses[:8]}, {time.monotonic() - began:.0f} s")
+    sys.exit(0 if complete and not code and visible and not misses else 1)
 
 
 if __name__ == "__main__":

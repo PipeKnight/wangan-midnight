@@ -1,0 +1,47 @@
+--- a/runtime/src/iop/hw.cpp
++++ b/runtime/src/iop/hw.cpp
+@@ -276,6 +276,10 @@
+ // receiver through ctrl0 (+0x08) bits 24 and 25 and waits for them to clear; it reads a PHY register by writing its number and
+ // RdPhy (bit 31) to PHYAccess (+0x14), waits for PhyRRx (bit 30) in intr0 (+0x20) and takes the byte from PHYAccess bits 0 to 7.
+ // The interrupt registers intr0/1/2 (+0x20/+0x28/+0x30) clear the bits written as 1. Every other register keeps what was written.
++// Each intrN has its enable mask in the next register (+0x24/+0x2C/+0x34). A pending enabled bit holds the i.LINK interrupt, IOP line 24.
++// Genki's ILINK.IRX (Wangan Midnight) takes the PHY reply in that handler and sleeps for ever without it.
++// The node ID (+0x00) holds the bus in bits 22 to 31, the node in 16 to 21 and "valid" in bit 0. A node alone on its bus still
++// identifies itself after the reset, so with the link on it reads as node 0 of the local bus 0x3FF. That driver waits for "valid" too.
+ // Unreal Tournament's PSX2ILI module waited for SOK for ever when it started, so the game stayed on its first picture (public issue 91).
+ constexpr std::uint32_t kIlink = 0x1F808400u, kIlinkEnd = 0x1F808600u;
+ constexpr std::uint32_t kIlinkCtrl0 = kIlink + 0x08u, kIlinkCtrl2 = kIlink + 0x10u, kIlinkPhy = kIlink + 0x14u, kIlinkIntr0 = kIlink + 0x20u;
+@@ -288,6 +292,10 @@
+ }
+ 
+ std::uint32_t ilink_read(std::uint32_t a) {
++    if (a == kIlink) {
++        const std::uint32_t bus = g_regs.count(a) ? ilink_reg(a) & 0xFFC00000u : 0xFFC00000u;
++        return bus | ((ilink_reg(kIlinkCtrl2) & kCtrl2LpsEn) ? 1u : 0u);
++    }
+     const std::uint32_t v = ilink_reg(a);
+     if (a == kIlinkCtrl0) return v & ~kCtrl0Resets;
+     if (a == kIlinkCtrl2) return (v & kCtrl2LpsEn) ? (v | kCtrl2Sok) : v;
+@@ -295,7 +303,7 @@
+     return v;
+ }
+ 
+-void ilink_write(std::uint32_t a, std::uint32_t v) {
++void ilink_store(std::uint32_t a, std::uint32_t v) {
+     if (a == kIlinkIntr0 || a == kIlink + 0x28u || a == kIlink + 0x30u) {
+         g_regs[a] = ilink_reg(a) & ~v;
+         return;
+@@ -312,6 +320,13 @@
+     g_regs[a] = v;
+ }
+ 
++void ilink_write(std::uint32_t a, std::uint32_t v) {
++    ilink_store(a, v);
++    // Checked after every write: enabling a mask late or acknowledging only some of the bits must raise the line again.
++    for (std::uint32_t intr = kIlinkIntr0; intr <= kIlink + 0x30u; intr += 8)
++        if (ilink_reg(intr) & ilink_reg(intr + 4)) return raise_interrupt(24);
++}
++
+ std::uint32_t read(std::uint32_t a, unsigned size) {
+     if (a >= 0x1F900000u && a < 0x1F900800u) return spu2::read(a, size);
+     if (a >= 0x1F801600u && a < 0x1F801660u) return ohci_read(a);
