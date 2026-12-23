@@ -4,7 +4,7 @@
 | --- | --- |
 | Disc recognised by contents, unrelated and truncated images rejected | Real disc passes. Rejections tested on synthetic images |
 | Boot to title and menu | Passed, software renderer |
-| Story encounter from dialogue to result | Passed for a loss and for a win on time |
+| Story encounter from dialogue to result | Passed for stages 1 and 2, each lost once and won on time |
 | Battle gauge | Player's drain, lead change and rival's drain passed. Emptying the rival's gauge open |
 | Night visibility | Readable in captures. Reference comparison open |
 | Graphics card renderer | Same scene matches the software renderer to 0.05% of pixels |
@@ -25,8 +25,11 @@
 | `battle-lose` | `battle-start` | none, to 13000 | |
 | `battle-gas` | `battle-start` | cross held 7760 to 11000, left for 12 frames at 7900/8000/8100/8250/8400 | |
 | `pre-battle` | `drive-start` | none | 7500 |
-| `win-after` | `battle-win` | cross, see `tests/inputs/stage1-win.txt` for the battle | 13800 |
+| `battle-win` | `pre-battle` | `tests/inputs/stage1-win.txt` | 9150 |
+| `win-after` | `battle-win` | the rest of the same file | 13800 |
 | `lose-second` | `win-after` | none | 19700 |
+| `pre-second` | `win-after` | none | 14960 |
+| `second-win` | `pre-second` | `tests/inputs/stage2-win.txt`, `--timeout` above 1300 on a busy server | |
 | `card-save` | `lose-second` | 19740 down, 19790 cross, 19920 left, 19960 cross | |
 | `card-round` | cold boot, `--card card-save` | 1000/1300/1600/1900 start, 2200 cross, 2350 down, 2400 cross, 2530 left, 2570 cross | |
 

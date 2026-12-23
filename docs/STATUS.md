@@ -53,6 +53,19 @@ recorded path and picks lanes around traffic. Two runs at different pace both wo
 * YOU WIN!, result screen (1'10"000, 59.8% SP left, rank D), then the story continues with the search for rival 2.
 * Replaying the recorded pad input without the pilot gives 30 of 30 identical captures (`tests/inputs/stage1-win.txt`).
 
+## Second encounter
+
+Stage 2, Hiramoto Koichi, Skyline GT-R BNR32. Left alone the player loses. With the pilot the player leads from about
+frame 16400, the rival's gauge drains to 23%, and the battle ends **on time again**: YOU WIN!, 72.3% SP left, rank C.
+Three earlier attempts lost to traffic or a bend taken too fast.
+
+The winning drive was made in two parts, joined at a state saved in mid-battle. Replaying the joined pad input from before
+the battle (`tests/inputs/stage2-win.txt`) gives 34 of 34 identical captures, through the result screen. My 1300 s limit then
+stopped that run at frame 22050 on the busy server. By then the story had gone on: search, introduction of Masaki (RX-7
+typeRS FD3S), dialogue and the start of stage 3 on Route 11.
+
+Every rival keeps his own slot in the car table: slot 1 in stage 1, slot 2 in stage 2.
+
 ## Memory card
 
 The game formats the blank card, saves, and reports success. After a cold boot with only that card it says that the
@@ -78,7 +91,7 @@ result screen. In the median capture 0.003% of the pixels differ by more than 8 
 
 ## Not seen or not tested
 
-* A win by emptying the rival's gauge, a win in stage 2 or later, Mission mode, replays, the ending movie.
+* A win by emptying the rival's gauge, a win in stage 3 or later, Mission mode, replays, the ending movie.
 * Sound by ear, movie sync, frame rate and pacing. The server is shared, so its run times prove nothing.
 * A window, Windows or macOS builds, a live controller, analog pressure, wheels.
 * i.LINK Battle mode. The patch answers like a console with no cable. The driver still prints `sce1394SbEui64(): failed -1`.
@@ -101,4 +114,5 @@ Continue with `--from`. The full input route is in [ACCEPTANCE.md](ACCEPTANCE.md
 
 ## Next step
 
-Win the second encounter (Hiramoto Koichi, Skyline GT-R BNR32) with the pilot, starting from the `win-after` state.
+Win stage 3 (Masaki, RX-7 typeRS FD3S, Route 11) and look for a win that empties the rival's gauge. Listen to the recorded
+battle. `second-win` saved no state, so replay `tests/inputs/stage2-win.txt` with `--save` first.

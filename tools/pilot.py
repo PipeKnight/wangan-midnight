@@ -2,14 +2,15 @@
 
 snap FIRST LAST STEP   hold the accelerator and save guest memory every STEP frames, to find addresses
 log                    leave the pad alone and write every car's position to cars.txt
-race LINE [PACE] [LOOK]   follow LINE from tools/road.py; PACE scales the rival's best speed there, LOOK is the preview in s
+race LINE [PACE] [LOOK] [RIVAL]   follow LINE from tools/road.py; PACE scales the rival's best speed there, LOOK is the
+                       preview in s, RIVAL the slot of the rival's car (1 in stage 1, 2 in stage 2)
 """
 import math
 from pathlib import Path
 import struct
 import sys
 
-# SLPS-20185 v1.02: centre of each car as floats x, y, z in metres. The player is first, then the rival, then traffic.
+# SLPS-20185 v1.02: centre of each car as floats x, y, z in metres. The player is first, then the rivals met so far, then traffic.
 CARS, STRIDE, COUNT = 0x715560, 0xB70, 9
 SIGN = -1  # the stick direction that increases atan2(dz, dx)
 CROSS, SQUARE = 1 << 14, 1 << 15
@@ -111,8 +112,8 @@ def steer(line, me, yaw, rate, v, shift, look):
     return max(0, min(255, round(128 + SIGN * math.copysign(min(127, 12 + amount), wish))))
 
 
-def race(hook, folder, path, pace=1.0, look=0.35):
-    pace, look = float(pace), float(look)
+def race(hook, folder, path, pace=1.0, look=0.35, rival=1):
+    pace, look, rival = float(pace), float(look), int(rival)
     line = Line(path)
     last = yaw = before = None
     rate = 0.0
@@ -128,7 +129,7 @@ def race(hook, folder, path, pace=1.0, look=0.35):
             v = math.hypot(vx, vz)
             if v > 120:  # the cars are placed anew between scenes
                 v, vx, vz, yaw = 0.0, 0.0, 0.0, None
-            line.extend(spots[1])
+            line.extend(spots[rival])
             at = line.locate(me)
             heading = math.atan2(vz, vx) if v > 3 else yaw
             if yaw is not None and heading is not None:
@@ -175,7 +176,7 @@ def race(hook, folder, path, pace=1.0, look=0.35):
                 inputs.write(f"{frame} {buttons} {stick}\n")
             if frame % 30 == 0:
                 out.write(f"{frame} at {at}/{len(line.points)} v {v * 3.6:.0f} limit {limit * 3.6:.0f} off {line.side(at, me):.1f} blocks {[round(b, 1) for b, _ in blocks]} room {low:.1f},{high:.1f} shift {shift:.1f} "
-                          f"stick {stick} buttons {buttons:04x} rival {math.dist(me, spots[1]):.0f}\n")
+                          f"stick {stick} buttons {buttons:04x} rival {math.dist(me, spots[rival]):.0f}\n")
 
 
 def snap(hook, folder, first, last, step):

@@ -1,7 +1,7 @@
 """Build the line and usable width for tools/pilot.py race from logged runs.
 
-road.py OUT LINE_RUN[,PREFIX_RUN:FIRST:LAST...] RUN...   writes "x z low high speed" per point: the rival's path, the lateral range
-(metres, positive left) that any vehicle has used there and the rival's best speed (m/s) at that point in any run. Positions come only from cars.txt files of earlier runs.
+road.py OUT RUN[:FIRST:LAST][,RUN...] RUN...   writes "x z low high speed" per point: the rival's path, the lateral range
+(metres, positive left) that any vehicle has used there and the rival's best speed (m/s) at that point in any run. RUN@2 takes the rival from car slot 2 instead of 1. Positions come only from cars.txt files of earlier runs.
 """
 import math
 from pathlib import Path
@@ -14,7 +14,13 @@ RUNS = Path(__file__).resolve().parents[1] / "local/runs"
 
 
 def rows(run):
-    return [list(map(float, row.split())) for row in (RUNS / run / "cars.txt").read_text().splitlines()]
+    """Rows of a run with the rival's car always in slot 1."""
+    run, _, slot = run.partition("@")
+    slot = int(slot or 1)  # swapping slot 1 with itself changes nothing
+    table = [list(map(float, row.split())) for row in (RUNS / run / "cars.txt").read_text().splitlines()]
+    for r in table:
+        r[4:7], r[1 + 3 * slot:4 + 3 * slot] = r[1 + 3 * slot:4 + 3 * slot], r[4:7]
+    return table
 
 
 def main():
