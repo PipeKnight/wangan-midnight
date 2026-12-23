@@ -44,6 +44,7 @@ def main():
     parser.add_argument("--save", type=int, metavar="FRAME", help="save a state at this frame")
     parser.add_argument("--columns", type=int, default=5)
     parser.add_argument("--live", action="store_true", help="translate unknown EE code during the run instead of stopping")
+    parser.add_argument("--card", help="start with a copy of this run's memory card, for example after a cold boot")
     parser.add_argument("--gpu", action="store_true", help="render on the graphics card; needs a gpu slot")
     parser.add_argument("--sound", action="store_true", help="write everything the sound chip puts out to chip.wav")
     parser.add_argument("--pilot", help="arguments for tools/pilot.py, which sets the pad through the PS2_DRIVE hook")
@@ -59,9 +60,11 @@ def main():
     command = [runner, GAME / "disc" / disc["program"], "--disc", GAME / "disc.iso", "--ntsc", "--game-dir", GAME,
                "--frames", str(args.frames), "--frame-every", str(args.every), "--frames-dir", out,
                "--misses", out / "misses.txt", "--memcard", out / "card.ps2", "--rtc", "1000000000", "--no-record", *args.trace]
+    if args.card:
+        shutil.copyfile(ROOT / "local/runs" / args.card / "card.ps2", out / "card.ps2")
     if args.state:
         source = ROOT / "local/runs" / args.state
-        if (source / "card.ps2").exists():  # an untouched card is never written
+        if not args.card and (source / "card.ps2").exists():  # an untouched card is never written
             shutil.copyfile(source / "card.ps2", out / "card.ps2")
         command += ["--load-state", source / "route.state"]
     if args.save:

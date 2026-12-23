@@ -4,11 +4,13 @@
 | --- | --- |
 | Disc recognised by contents, unrelated and truncated images rejected | Real disc passes. Rejections tested on synthetic images |
 | Boot to title and menu | Passed, software renderer |
-| Story encounter from dialogue to result | Passed for a loss. Win open |
-| Battle gauge | Player's gauge passed. Lead change and rival's gauge open |
+| Story encounter from dialogue to result | Passed for a loss and for a win on time |
+| Battle gauge | Player's drain, lead change and rival's drain passed. Emptying the rival's gauge open |
 | Night visibility | Readable in captures. Reference comparison open |
-| Graphics card renderer, window, sound, pacing | Open |
-| Save, reload, card format | Open |
+| Graphics card renderer | Same scene matches the software renderer to 0.05% of pixels |
+| Sound | Captured, no gaps or clicks by measurement. Listening open |
+| Window, pacing | Open |
+| Save, reload, card format | Format, save, cold boot, load and overwrite passed. No screen shows the stage win after a restart |
 | Classic pad, racing triggers, wheels, force feedback | Open (`LGDEV.IRX` suggests a Logitech wheel driver) |
 | Packages for Windows, Linux and macOS, RecompLauncher score | Open |
 
@@ -22,5 +24,10 @@
 | `battle-start` | `drive-start` | none | 7750 |
 | `battle-lose` | `battle-start` | none, to 13000 | |
 | `battle-gas` | `battle-start` | cross held 7760 to 11000, left for 12 frames at 7900/8000/8100/8250/8400 | |
+| `pre-battle` | `drive-start` | none | 7500 |
+| `win-after` | `battle-win` | cross, see `tests/inputs/stage1-win.txt` for the battle | 13800 |
+| `lose-second` | `win-after` | none | 19700 |
+| `card-save` | `lose-second` | 19740 down, 19790 cross, 19920 left, 19960 cross | |
+| `card-round` | cold boot, `--card card-save` | 1000/1300/1600/1900 start, 2200 cross, 2350 down, 2400 cross, 2530 left, 2570 cross | |
 
 Every press lasts 6 frames unless noted.
