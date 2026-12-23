@@ -40,10 +40,12 @@ def main():
     parser.add_argument("--every", type=int, default=120)
     parser.add_argument("--press", action="append", default=[], metavar="FRAME:BUTTON[:FRAMES]")
     parser.add_argument("--axis", action="append", default=[])
+    parser.add_argument("--inputs", type=Path, help='recorded pad input, "frame buttons left-stick-x" per change, replayed without the hook')
     parser.add_argument("--save", type=int, metavar="FRAME", help="save a state at this frame")
     parser.add_argument("--columns", type=int, default=5)
     parser.add_argument("--live", action="store_true", help="translate unknown EE code during the run instead of stopping")
     parser.add_argument("--gpu", action="store_true", help="render on the graphics card; needs a gpu slot")
+    parser.add_argument("--pilot", help="arguments for tools/pilot.py, which sets the pad through the PS2_DRIVE hook")
     parser.add_argument("--timeout", type=int, default=1500)
     parser.add_argument("--trace", action="append", default=[], help="extra runner flag, e.g. --trace=--trace-iop")
     args = parser.parse_args()
@@ -63,6 +65,13 @@ def main():
         command += ["--load-state", source / "route.state"]
     if args.save:
         command += ["--save-state", f"{args.save}:{out / 'route.state'}"]
+    if args.inputs:
+        rows = [tuple(map(int, row.split())) for row in args.inputs.read_text().splitlines()]
+        ends = [row[0] for row in rows[1:]] + [rows[-1][0] + 1]
+        for (frame, buttons, stick), end in zip(rows, ends):
+            if buttons:
+                args.press.append(f"{frame}:{'+'.join(name for bit, name in ((14, 'cross'), (15, 'square')) if buttons >> bit & 1)}:{end - frame}")
+            args.axis.append(f"{frame}:lx:{stick}:{end - frame}")
     for flag, values in (("--press", args.press), ("--axis", args.axis)):
         for value in values:
             command += [flag, value]
@@ -70,9 +79,23 @@ def main():
     # The shared server keeps the graphics card for "gpu" jobs. The software renderer is also the deterministic reference.
     env.update(PS2_GS="gpu" if args.gpu else "soft", PS2_VU_RECORD=str(GAME / "vu1"), PS2_VU0_RECORD=str(GAME / "vu0"),
                PS2_EE_LIVE=str(ROOT / "local/ee") if args.live else "0")
+    pilot = None
+    if args.pilot:
+        for pipe in ("commands", "replies"):
+            os.mkfifo(out / pipe)
+        env["PS2_DRIVE"] = f"{out / 'commands'},{out / 'replies'}"
+        with (out / "pilot.log").open("wb") as log:
+            pilot = subprocess.Popen([sys.executable, "-B", ROOT / "tools/pilot.py", out, *args.pilot.split()], stdout=log, stderr=log)
     began = time.monotonic()
     with (out / "run.log").open("wb") as log:
-        code = subprocess.run(command, cwd=out, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=args.timeout).returncode
+        try:  # the timeout also ends a run whose pilot hangs or never opened its pipe
+            code = subprocess.run(command, cwd=out, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=args.timeout).returncode
+        finally:
+            if pilot:
+                try:
+                    pilot.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    pilot.kill()
     text = (out / "run.log").read_text(errors="replace")
     stop = re.search(r"\[ee\] (?:stopped after|halted).*", text)
     files = sorted(out.glob("frame_*.ppm"))

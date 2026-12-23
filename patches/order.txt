@@ -69,3 +69,4 @@ sdl-copy-ring.patch
 spu2-reverb-state.patch
 quick-audio.patch
 ilink-interrupt.patch
+test-driver.patch
