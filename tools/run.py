@@ -58,7 +58,8 @@ def main():
                "--misses", out / "misses.txt", "--memcard", out / "card.ps2", "--rtc", "1000000000", "--no-record", *args.trace]
     if args.state:
         source = ROOT / "local/runs" / args.state
-        shutil.copyfile(source / "card.ps2", out / "card.ps2")
+        if (source / "card.ps2").exists():  # an untouched card is never written
+            shutil.copyfile(source / "card.ps2", out / "card.ps2")
         command += ["--load-state", source / "route.state"]
     if args.save:
         command += ["--save-state", f"{args.save}:{out / 'route.state'}"]
