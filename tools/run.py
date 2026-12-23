@@ -45,6 +45,7 @@ def main():
     parser.add_argument("--columns", type=int, default=5)
     parser.add_argument("--live", action="store_true", help="translate unknown EE code during the run instead of stopping")
     parser.add_argument("--gpu", action="store_true", help="render on the graphics card; needs a gpu slot")
+    parser.add_argument("--sound", action="store_true", help="write everything the sound chip puts out to chip.wav")
     parser.add_argument("--pilot", help="arguments for tools/pilot.py, which sets the pad through the PS2_DRIVE hook")
     parser.add_argument("--timeout", type=int, default=1500)
     parser.add_argument("--trace", action="append", default=[], help="extra runner flag, e.g. --trace=--trace-iop")
@@ -79,6 +80,8 @@ def main():
     # The shared server keeps the graphics card for "gpu" jobs. The software renderer is also the deterministic reference.
     env.update(PS2_GS="gpu" if args.gpu else "soft", PS2_VU_RECORD=str(GAME / "vu1"), PS2_VU0_RECORD=str(GAME / "vu0"),
                PS2_EE_LIVE=str(ROOT / "local/ee") if args.live else "0")
+    if args.sound:
+        env["PS2_DUMP_AUDIO"] = str(out / "chip.wav")
     pilot = None
     if args.pilot:
         for pipe in ("commands", "replies"):
