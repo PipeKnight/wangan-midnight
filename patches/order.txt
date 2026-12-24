@@ -76,6 +76,7 @@ build-simd.patch
 live-sse41.patch
 held-textures.patch
 state-version-message.patch
+quick-load-version-notice.patch
 vu-kick-store.patch
 texel-rounding.patch
 pad-pedal-range.patch
@@ -86,3 +87,10 @@ ps2-native-recomp-iop-loader-stack.patch
 ps2-native-recomp-iop-thread-start.patch
 ps2-native-recomp-z-headless-exit.patch
 ee-dynamic-delay-slot.patch
+no-sdl-picture.patch
+decode-index.patch
+vif-in-place.patch
+upstream-tile-spans.patch
+upstream-shape-append.patch
+upstream-packed-triplets.patch
+host-uploads.patch

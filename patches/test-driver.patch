@@ -2,14 +2,15 @@ diff --git a/runtime/src/system.cpp b/runtime/src/system.cpp
 index 9016a3d..d187ab6 100644
 --- a/runtime/src/system.cpp
 +++ b/runtime/src/system.cpp
-@@ -164,6 +164,43 @@ void dump_frame() {
+@@ -164,6 +164,53 @@ void dump_frame() {
      if (std::fclose(f) != 0 || !written) std::fprintf(stderr, "[capture] Failed to write %s\n", name);
  }
  
 +// PS2_DRIVE=<commands>,<replies>: a test driver in another process, one exchange per video frame over two named pipes. The
 +// runner sends the frame number (u64). The driver answers with any number of 'R' <u32 address> <u32 bytes>, each returning guest
-+// memory, then 'G' <u16 buttons> <u8 left stick x> <u8 square pressure, 0 for none given>, the pad for this frame. Guest time stands still meanwhile, so equal
-+// answers give equal runs, and the same input can be replayed with --press and --axis alone.
++// memory, and 'P' <u8 button bit> <u8 pressure> for a button held part of the way, then 'G' <u16 buttons> <u8 left stick x>
++// <u8 square pressure, 0 for none given>, the pad for this frame. Guest time stands still meanwhile, so equal answers give equal
++// runs, and input without pressures can be replayed with --press and --axis alone. 'N' instead of 'G' leaves the pad to those.
 +void drive_pad() {
 +    static std::FILE *in = nullptr, *out = nullptr;
 +    static const bool on = [] {
@@ -23,18 +24,27 @@ index 9016a3d..d187ab6 100644
 +    if (!on || !in) return;
 +    const std::uint64_t frame = g_frames;
 +    bool good = std::fwrite(&frame, sizeof frame, 1, out) == 1 && std::fflush(out) == 0;
++    int pressures[16] = {};
 +    while (good) {
 +        const int command = std::fgetc(in);
 +        std::uint32_t words[2] = {};
 +        if (command == 'R') {
 +            good = std::fread(words, sizeof words, 1, in) == 1 && words[0] < kRamSize && words[1] <= kRamSize - words[0] &&
 +                   std::fwrite(g_ram + words[0], 1, words[1], out) == words[1] && std::fflush(out) == 0;
++        } else if (command == 'N') {
++            return;
++        } else if (command == 'P') {
++            const int button = std::fgetc(in), value = std::fgetc(in);
++            good = button >= 0 && button < 16 && value >= 0;
++            if (good) pressures[button] = value;
 +        } else if (command == 'G') {
 +            good = std::fread(words, 4, 1, in) == 1;
 +            if (!good) break;
 +            set_pad_buttons(static_cast<std::uint16_t>(words[0]), 0);
 +            set_pad_axis(2, static_cast<std::uint8_t>(words[0] >> 16), 0);
-+            if (const std::uint8_t brake = static_cast<std::uint8_t>(words[0] >> 24)) set_pad_pressure(15, brake, 0);
++            if (const int brake = static_cast<int>(words[0] >> 24)) pressures[15] = brake;
++            for (int button = 0; button < 16; ++button)
++                if (pressures[button]) set_pad_pressure(button, static_cast<std::uint8_t>(pressures[button]), 0);
 +            return;
 +        } else good = false;
 +    }
@@ -46,7 +56,7 @@ index 9016a3d..d187ab6 100644
  void apply_presses() {
      // Once the last press is over the pad is left alone, so the web page's live input works after a scripted start.
      std::uint64_t last = 0;
-@@ -187,6 +223,7 @@ void apply_presses() {
+@@ -187,6 +233,7 @@ void apply_presses() {
              if (g_frames >= p.frame && g_frames < p.frame + p.frames) axes[p.axis] = p.value;
          for (int a = 0; a < 4; ++a) set_pad_axis(a, axes[a], 0);
      }

@@ -153,7 +153,11 @@ Left out: `gs-native32` and `z-parallel-draw` (Intel graphics) do not apply on t
 `z-intel-dx12-draw` uses a variable that `gs-native32` declares, so alone it would break the Windows build. `achievements` downloads a library
 during the build and waits for a decision for all ports. `focus-input` is already part of `riding-input`.
 
-The references in `tests/references/` are from the build with these fixes. Against the build before
+**Taken over since, not yet compared with the build before:** `decode-index`, `vif-in-place`, `upstream-tile-spans`, `upstream-shape-append`,
+`upstream-packed-triplets`, `quick-load-version-notice`, `host-uploads`, and for tests `no-sdl-picture` and a newer `test-driver`. The whole
+stack applies; the proof with the captures follows. `achievements-bracket-path` is left out, because this port has no achievements.
+
+The references in `tests/references/` are from the build before these. Against the build before
 them the pictures of all runs differ by the 18 pixels above at most.
 
 Skipped drawing is exact in battles but not in scenes. Some scenes mix each picture with the one before (motion blur). When the frames between
