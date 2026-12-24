@@ -22,7 +22,7 @@ import sys
 import threading
 import time
 
-from run import BACKEND, GAME, ROOT, pad_options
+from run import BACKEND, BUILD, GAME, ROOT, pad_options
 
 FIRST = 31500        # the frame of the saved state
 BUDGET = 1000 / 60   # ms per frame
@@ -72,11 +72,13 @@ def main():
     parser.add_argument("--frames", type=int, default=1200)
     parser.add_argument("--cores", type=int, nargs="+", default=[0, 2], help="how many of the allowed cores; 0: all")
     parser.add_argument("--scales", type=int, nargs="+", default=[1, 2])
+    parser.add_argument("--build", default=BUILD, help="another folder below local/backend/build, with its own results folder")
     args = parser.parse_args()
+    own = "" if args.build == BUILD else f"-{args.build}"
     state = args.state.resolve(strict=True)
-    runner = (BACKEND / "build/native-wangan-midnight/ps2run").resolve(strict=True)
+    runner = (BACKEND / "build" / args.build / "ps2run").resolve(strict=True)
     disc = json.loads((ROOT / "local/disc.json").read_text())
-    out, made = ROOT / "local/perf", ROOT / "local/perf-compiled"
+    out, made = ROOT / f"local/perf{own}", ROOT / f"local/perf-compiled{own}"
     shutil.rmtree(out, ignore_errors=True)
     out.mkdir(parents=True)
     for name in ("vu", "ee"):

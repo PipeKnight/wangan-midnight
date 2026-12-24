@@ -16,6 +16,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 BACKEND = ROOT / "local/backend"
+BUILD = "native-wangan-midnight"
 GAME = BACKEND / "games/wangan-midnight"
 
 
@@ -63,6 +64,7 @@ def main():
     parser.add_argument("--gpu", action="store_true", help="render on the graphics card; needs a gpu slot")
     parser.add_argument("--sound", action="store_true", help="write everything the sound chip puts out to chip.wav")
     parser.add_argument("--pilot", help="arguments for tools/pilot.py, which sets the pad through the PS2_DRIVE hook")
+    parser.add_argument("--build", default=BUILD, help="another folder below local/backend/build")
     parser.add_argument("--timeout", type=int, default=1500)
     parser.add_argument("--trace", action="append", default=[], help="extra runner flag, e.g. --trace=--trace-iop")
     args = parser.parse_args()
@@ -71,7 +73,7 @@ def main():
         parser.error(f"{out} exists; choose a new name")
     out.mkdir(parents=True)
     disc = json.loads((ROOT / "local/disc.json").read_text())
-    runner = BACKEND / "build/native-wangan-midnight/ps2run"
+    runner = BACKEND / "build" / args.build / "ps2run"
     command = [runner, GAME / "disc" / disc["program"], "--disc", GAME / "disc.iso", "--ntsc", "--game-dir", GAME,
                "--frames", str(args.frames), "--frame-every", str(args.every), "--frames-dir", out,
                "--misses", out / "misses.txt", "--memcard", out / "card.ps2", "--rtc", "1000000000", "--no-record", *args.trace]
@@ -94,7 +96,7 @@ def main():
     if args.skip_draw:  # patches/test-skip-draw.patch
         env["PS2_TEST_DRAW_EVERY"] = str(args.every)
     env.update(PS2_GS="gpu" if args.gpu else "soft", PS2_VU_RECORD=str(GAME / "vu1"), PS2_VU0_RECORD=str(GAME / "vu0"),
-               PS2_EE_LIVE=str(ROOT / "local/ee") if args.live else "0")
+               PS2_EE_LIVE=str(ROOT / ("local/ee" if Path(args.build).name == BUILD else f"local/ee-{args.build}")) if args.live else "0")
     if args.sound:
         env["PS2_DUMP_AUDIO"] = str(out / "chip.wav")
     pilot = None

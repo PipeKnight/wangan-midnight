@@ -4,7 +4,7 @@
 | --- | --- |
 | Disc recognised by contents, unrelated and truncated images rejected | Real disc passes. Rejections tested on synthetic images |
 | Boot to title and menu | Passed, software renderer |
-| Story encounter from dialogue to result | Passed for stages 1 to 5, each lost and won |
+| Story encounter from dialogue to result | Passed for stages 1 to 6, each lost and won |
 | Battle gauge | Passed: both drains, lead change, and a win by emptying the rival's gauge |
 | Night visibility | Readable in captures. Reference comparison open |
 | Graphics card renderer | C1, Route 11 and Bayshore battles, the lap and the main menu match the software renderer to 0.06% of pixels |
@@ -47,6 +47,7 @@
 | `fourth-win` | `pre-fourth` | `tests/inputs/stage4-win.txt` | 35550 |
 | `stage4-full` | `pre-fourth` | `tests/inputs/stage4-full-win.txt` | 41850 |
 | `stage5-full` | `stage4-full` | `tests/inputs/stage5-win.txt` | 49950 |
+| `stage6-full` | `stage4-full` | `tests/inputs/stage6-win.txt` | 55650 |
 | `time-start` | cold boot, `--card card-save` | 1000/1300 start, 1500/1600 right, 1700 cross, cross every 200 from 1950 to 3750 | 3850 |
 | `lap-win` | `time-start` | `tests/inputs/c1-lap.txt`, then 23100/23400 cross | 22800 |
 | `lap-save` | `lap-win` | 23000 triangle, 23160/23200/23240 down, 23300 cross, 23640 down, 23700 cross, 23830 left, 23870 cross | |

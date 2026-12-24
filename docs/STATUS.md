@@ -102,6 +102,36 @@ the state `stage4-full`. It alone gives 35 of 35 captures identical to the runs 
 After the result the game goes on by itself to the next rival, Kamiya in a Lancer Evolution, again with 70 seconds. The state
 `stage5-full` (frame 49950) is 20 seconds into that battle, with the player standing still.
 
+## Sixth encounter
+
+Stage 6, Kamiya Eiji, Lancer Evolution V GSR, Bayshore line, 70 seconds. **Won on time**, 38.5% SP, clear time 1'10"000, rank E. Two
+of six attempts won, this is the better one. `tests/inputs/stage6-win.txt`, from the state `stage4-full`, replays stages 5 and 6 to the
+same results. Stage 6 fully drawn gives 33 of 33 captures identical to the replay with skipped drawing. The win was driven
+on the build before the shared fixes below and replayed on the one with them.
+
+After it comes stage 7, Kijima Koichi in an RX-7 FC3S, again with 70 seconds.
+
+## Shared fixes taken over
+
+Thirteen patches of the sibling ports were added in one build and compared with the build before it: the first mission fully drawn with its
+saved state, the second battle of stage 4, stage 5 and a cold boot, 116 captures in all.
+
+* **`texel-rounding` changes pictures.** At most 12 of 286,720 pixels per capture, by one or two brightness steps, in the largest cases
+  around the gauges. The same build with only this fix taken out of `raster.cpp` gives 116 of 116 captures identical to the old
+  ones, so the other twelve change none of them. On the graphics card 6, 2 and 0 pixels differ by one step (lap, battle, menu).
+* **The saved state differs in 39 of 42 million bytes**, the same with and without `texel-rounding`. Nearly all look like clocks. One
+  is a time that the game measures (585,711 before, 586,487 now). Which patch causes it is not yet known. `gif-path3`, which
+  lets the game see a Path 3 transfer as busy for a while, is the first suspect.
+* `tools/backend-tests.sh` builds and runs the backend's tests for the IOP threads and the controller path. All pass.
+* `simd-choice` is now only the choice of AVX2, SSE4.1 or SSE2 in the backend's `scripts/cxx.sh`. The runtime translation uses the
+  shared `live-sse41`. The SSE4.1 and SSE2 builds are not proven yet.
+
+Left out: `gs-native32` and `z-parallel-draw` (Intel graphics) do not apply on top of the later scaling and mipmap work.
+`z-intel-dx12-draw` uses a variable that `gs-native32` declares, so alone it would break the Windows build. `achievements` downloads a library
+during the build and waits for a decision for all ports. `focus-input` is already part of `riding-input`.
+
+The references in `tests/references/` for stage 5 and earlier were recorded before `texel-rounding` and are being renewed.
+
 ## Speed
 
 `python3 -B tools/perf.py`, as a `gpu` job in a quiet window, times 1,200 frames of the first battle of stage 4: two rivals and
@@ -217,7 +247,7 @@ here, not a real console.
 
 ## Not seen or not tested
 
-* Stage 6 and later, later missions, replays, the ending movie.
+* Stage 7 and later, later missions, replays, the ending movie.
 * Sound by ear, movie sync, frame rate and pacing. The server is shared, so its run times prove nothing.
 * A window, Windows or macOS builds, a live controller, analog pressure, wheels.
 * i.LINK Battle mode. The patch answers like a console with no cable. The driver still prints `sce1394SbEui64(): failed -1`.
@@ -240,4 +270,4 @@ Continue with `--from`. The full input route is in [ACCEPTANCE.md](ACCEPTANCE.md
 
 ## Next step
 
-Win stage 6. Listen to the recorded battle.
+Win stage 7. Listen to the recorded battle.

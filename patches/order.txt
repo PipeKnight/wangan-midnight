@@ -72,3 +72,17 @@ ilink-interrupt.patch
 test-driver.patch
 test-skip-draw.patch
 load-pads.patch
+simd-choice.patch
+live-sse41.patch
+held-textures.patch
+state-version-message.patch
+vu-kick-store.patch
+texel-rounding.patch
+pad-pedal-range.patch
+ps2-native-recomp-gs-clut-history.patch
+ps2-native-recomp-gs-clut-prefix.patch
+ps2-native-recomp-gif-path3.patch
+ps2-native-recomp-iop-loader-stack.patch
+ps2-native-recomp-iop-thread-start.patch
+ps2-native-recomp-z-headless-exit.patch
+ee-dynamic-delay-slot.patch
