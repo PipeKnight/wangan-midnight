@@ -163,6 +163,18 @@ the pixels differ, and in the median capture 0.003% differ by more than 8 levels
 closely, the densest differences are single pixel columns in overlay text and signs. In the worst driving picture 120 pixels
 differ by more than 8 levels. Both runs show the same battle and result.
 
+One frame each of other scenes, 24 December 2026, `tools/run.py` with and without `--gpu`, compared with `tools/compare.py pictures`:
+
+| Scene | From, input, frame | Pixels that differ |
+|---|---|---|
+| Stage 4 battle at 319 km/h | `fourth-mid`, `stage4-win.txt`, 31800 | 0.05% |
+| C1 lap | `time-mid` (`c1-lap.txt` up to 15900), 16200 | 0.02% |
+| Main menu | cold boot, `--card mission-save`, 1000/1300 start, 1440 | 0.02% |
+| Memory card dialog | cold boot, 1000/1300 start, 1500 | none |
+
+In the lap and the battle these are single pixels in the outlines of letters and faces. The software picture is the reference
+here, not a real console.
+
 ## Not seen or not tested
 
 * Stage 5 and later, later missions, replays, the ending movie.
