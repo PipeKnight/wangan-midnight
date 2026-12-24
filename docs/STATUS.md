@@ -111,6 +111,19 @@ on the build before the shared fixes below and replayed on the one with them.
 
 After it comes stage 7, Kijima Koichi in an RX-7 FC3S, again with 70 seconds.
 
+## Seventh encounter
+
+Stage 7, Kijima Koichi, RX-7 FC3S, from the Bayshore line through the Daikoku junction to the K5, 70 seconds. **Won on time**, 61.5% SP, clear
+time 1'10"000, flat out 1'03"983, rank C, total time 9'48"183. The rival has about 40% of his gauge left. With ten seconds to go the game
+calls "とにかく前へ出ろ！" (just get in front): whoever leads when the time ends wins.
+
+Twenty-two attempts lost. The recording with a standing player misled the test driver in two ways: this rival drives the ramps much
+faster when the player is close, and the free lane is to his right, not to his left. With line, width and speed taken from
+the lost races, three of six passed him in the ramps, and two of six from saved states there won. `tests/inputs/stage7-win.txt`, from the
+state `stage6-full`, replays the stage alone; 31 of 31 captures are the same fully drawn and with skipped drawing.
+
+The next battle is the final stage: Akikawa Reina in a Skyline GT-R (R32), Yokohane line, 99 seconds.
+
 ## Shared fixes taken over
 
 Thirteen patches of the sibling ports were added in one build and compared with the build before it: the first mission fully drawn with its
@@ -131,9 +144,11 @@ Left out: `gs-native32` and `z-parallel-draw` (Intel graphics) do not apply on t
 `z-intel-dx12-draw` uses a variable that `gs-native32` declares, so alone it would break the Windows build. `achievements` downloads a library
 during the build and waits for a decision for all ports. `focus-input` is already part of `riding-input`.
 
-The references in `tests/references/` are from the build with these fixes, with two exceptions
-that still need a check. In `mission-drive` one capture during a change of scene (frame 5,900) was black before and shows the picture now. The
-pictures of `stage2-win` have not been compared yet, only their hashes, which differ.
+The references in `tests/references/` are from the build with these fixes. Against the build before
+them the pictures of all runs differ by the 18 pixels above at most.
+
+Skipped drawing is not exact everywhere. In `mission-drive` the capture at frame 5,900, during a change of scene, is black when everything is
+drawn and shows the last picture when drawing is skipped. Old and new build agree in this. That reference is therefore fully drawn.
 
 ## Speed
 
@@ -250,7 +265,7 @@ here, not a real console.
 
 ## Not seen or not tested
 
-* Stage 7 and later, later missions, replays, the ending movie.
+* The final stage of the first scenario and what follows it, later missions, replays, the ending movie.
 * Sound by ear, movie sync, frame rate and pacing. The test computer is shared, so run times outside the measurement above prove nothing.
 * A window, Windows or macOS builds, a live controller, analog pressure, wheels.
 * i.LINK Battle mode. The patch answers like a console with no cable. The driver still prints `sce1394SbEui64(): failed -1`.
@@ -273,4 +288,4 @@ Continue with `--from`. The full input route is in [ACCEPTANCE.md](ACCEPTANCE.md
 
 ## Next step
 
-Win stage 7. Listen to the recorded battle.
+Win the final stage of the first scenario. Listen to the recorded battle.
