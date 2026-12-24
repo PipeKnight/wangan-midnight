@@ -71,3 +71,4 @@ quick-audio.patch
 ilink-interrupt.patch
 test-driver.patch
 test-skip-draw.patch
+load-pads.patch

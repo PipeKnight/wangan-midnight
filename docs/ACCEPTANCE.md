@@ -12,7 +12,6 @@
 | Window, pacing | Open |
 | Save, reload, card format | Format, save, cold boot, load and overwrite passed. None of the four screens opened after a restart shows the stage wins |
 | Time Attack | One full C1 lap, 5'06"890. Record on the card open |
-| Saved states | One state on the lap result screen ignores the pad after loading. Open |
 | Mission mode | First mission won, kept by the card after a restart |
 | Classic pad, racing triggers, wheels, force feedback | Open (`LGDEV.IRX` suggests a Logitech wheel driver) |
 | Packages for Windows, Linux and macOS, RecompLauncher score | Open |

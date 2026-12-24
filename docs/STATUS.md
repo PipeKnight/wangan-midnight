@@ -89,9 +89,9 @@ a record password. The lap was driven in two parts joined at a saved state. Repl
 line (`tests/inputs/c1-lap.txt`) gives the same time and 85 of 85 identical captures up to the finish. The road of the half that no
 rival had driven comes from the road geometry in guest memory.
 
-**Open fault:** a state saved on the result screen of that lap (`lap-win`, frame 22800) loads, and the game keeps drawing, but no press
-has any effect for 3,000 frames. The run that made the state left the screen after the same presses. Other saved states continue
-normally. The cause is not known. The record has not been saved to the card yet.
+The result screen ignores Cross. Triangle opens RESULT MENU (RETRY, REPLAY, SAVE REPLAY DATA, EXIT). An earlier version of this
+file reported a saved-state fault here: that was wrong. The run that made the state had not left the screen either, and the same
+state (`lap-win`, frame 22800) reacts normally to Triangle.
 
 ## Mission mode
 
