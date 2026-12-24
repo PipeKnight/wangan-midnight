@@ -71,5 +71,6 @@ pinned revision plus the [patch stack](patches/order.txt) shared with my other P
 (MIT) to that revision; each file names its source. See [patches/LICENSE](patches/LICENSE). MIT licence.
 
 The icon is the game's official cover art. It belongs to its owners and is [not covered by the MIT licence](packaging/ICON.md).
+The picture comes from [xlenore/ps2-covers](https://github.com/xlenore/ps2-covers), which had no licence on 25 December 2026.
 
 I use AI coding tools to help implement and test the port.
