@@ -111,14 +111,27 @@ AVX2, 1,194 frames, drawing uncapped. The budget is 16.7 ms.
 
 The card is far faster than a weak PC's, so this says nothing about slow graphics hardware.
 
-The worst frame on 8 cores is 31522, 22 frames after the state was loaded, at 1x and 2x and in the unmeasured runs too. The game does nothing
-special there: the emulation waits about 9 ms for the window thread and the processor does about 9 ms of extra work. At 2x a
-smaller wait of 7 to 8 ms follows every 256 frames. Bomberman Kart's worst frame at 2x is also the 22nd after loading (5212 after
-5190), so this is the shared backend, not this game. The cause is not found.
+### The slow 22nd frame after loading a state (shared backend, open)
 
-Checked on 24 December 2026: all seven runs of a full trial ended at guest cycle 160,727,176,421 and nothing was compiled or
-interpreted while it measured. This scene needs no translation at run time. With the script and the game stopped for two seconds, it reported a pause of 2.0 s
-and measured again. The checks for compiling have not had a real case to catch; the one for late shaders has a unit test.
+On 8 cores one frame stands out in every run: 31522, the 22nd after the state is loaded. Its neighbours, in ms:
+
+| Run | Frame 31521 | Frame 31522 | of it waiting for the window thread | Processor time 31521 / 31522 | Frame 31523 |
+|---|---|---|---|---|---|
+| 1x | 8.19 | **16.98** | 8.71 | 22.5 / 32.2 | 8.00 |
+| 1x, unmeasured run before it | 8.28 | **17.06** | 8.96 | 22.1 / 31.9 | 8.10 |
+| 2x | 11.70 | **19.78** | 11.88 | 25.3 / 35.1 | 11.45 |
+
+* The game draws the same amount as in the frames around it (about 18,200 shapes), and no sound wait, compiling or interpreting occurs.
+* At 2x a smaller wait of 7 to 8 ms (13 to 15 ms per frame) follows at 256, 512, 768 and 1024 frames after loading. At 1x those frames take only about 3 ms longer.
+* Bomberman Kart's worst frame at 2x on 8 cores is also its 22nd after loading (5212 after 5190: 18.98 ms, 10.68 of it waiting).
+  So it follows the start of the run and not the scene.
+* On two cores it hides among frames that wait anyway.
+* Measured without a real screen (SDL's dummy driver) and without a frame limit. Whether a player sees it is not known.
+* Not done: finding out what the window or submit thread does then. A start: log the submit and present threads around
+  frames 20 to 24 and at every 256th frame, and look for a buffer that is filled for the first time or swept.
+
+The figures come from the columns `wall_ms`, `cpu_ms`, `wait_window_ms` and `shapes` of `PS2_FRAME_LOG`, which
+`tools/perf.py` leaves in `local/perf/*/frames.txt`.
 
 ## Time Attack
 
