@@ -13,7 +13,7 @@
 | Contents | 55 files, one layer, 13 IRX modules plus `IOPRP242.IMG`, movies `WAN.PSS` and `WANCSEND.PSS`, no second program |
 
 The image is complete: it covers its declared volume, no file is empty or cut off, and the last entry of `CDDATA.LOC`
-ends exactly at the end of `CDDATA.000`. The download was small because `DUMMY.DAT` (1.3 GB) is all zeros. There was no
+ends exactly at the end of `CDDATA.000`. It compresses to a small file because `DUMMY.DAT` (1.3 GB) is all zeros. There was no
 reference checksum to compare with, so I cannot tell whether that file held other filler on the pressed disc.
 
 ## Translation
@@ -61,7 +61,7 @@ Three earlier attempts lost to traffic or a bend taken too fast.
 
 The winning drive was made in two parts, joined at a state saved in mid-battle. Replaying the joined pad input from before
 the battle (`tests/inputs/stage2-win.txt`) gives 34 of 34 identical captures, through the result screen. My 1300 s limit then
-stopped that run at frame 22050 on the busy server. By then the story had gone on: search, introduction of Masaki (RX-7
+stopped that run at frame 22050 on the busy test computer. By then the story had gone on: search, introduction of Masaki (RX-7
 typeRS FD3S), dialogue and the start of stage 3 on Route 11.
 
 The rival was in slot 1 of the car table in stage 1 and in slot 2 in stages 2 and 3.
@@ -89,7 +89,7 @@ stage, that file alone gives 76 of 76 captures identical to the runs it was join
 34 of 34 identical to the replay with skipped drawing. After the result the game looks for the next rival and starts stage 5
 (state `stage4-full`, frame 41850).
 
-Two of the ten variants stood still for minutes and hit their time limit. The server pauses all recompilation jobs at times, and both stopped
+Two of the ten variants stood still for minutes and hit their time limit. The test computer pauses these jobs at times, and both stopped
 at the same moment. Run again, both finished and won, with identical pictures up to the pause.
 
 ## Fifth encounter
@@ -138,8 +138,8 @@ The references in `tests/references/` for stage 5 and earlier were recorded befo
 traffic at about 300 km/h, Vulkan, 1x and 2x, on all allowed cores and on two. It prints average, 1% low and worst frame and
 writes `local/perf/results.json`. It needs the state `fourth-mid` (see ACCEPTANCE.md) and about three minutes.
 
-Measured by the coordinator on 24 December 2026, 08:46 to 08:48, on the server's E-cores (Core i5-13500, 3.5 GHz), our other jobs
-paused, the card free, another project's jobs still running on the P-cores. Vulkan on an RTX 4000 SFF Ada, build 6565b947 with
+Measured on 24 December 2026 on the E-cores of a Core i5-13500 (3.5 GHz), with the graphics card free and unrelated work still running
+on the P-cores. Vulkan on an RTX 4000 SFF Ada, build 6565b947 with
 AVX2, 1,194 frames, drawing uncapped. The budget is 16.7 ms.
 
 | Cores | Scale | Average fps | 1% low fps | Worst frame | Frames over budget |
@@ -248,7 +248,7 @@ here, not a real console.
 ## Not seen or not tested
 
 * Stage 7 and later, later missions, replays, the ending movie.
-* Sound by ear, movie sync, frame rate and pacing. The server is shared, so its run times prove nothing.
+* Sound by ear, movie sync, frame rate and pacing. The test computer is shared, so run times outside the measurement above prove nothing.
 * A window, Windows or macOS builds, a live controller, analog pressure, wheels.
 * i.LINK Battle mode. The patch answers like a console with no cable. The driver still prints `sce1394SbEui64(): failed -1`.
 * A comparison with a console or PCSX2. "Readable" is my reading of the captures, not a match against a reference.

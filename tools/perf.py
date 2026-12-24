@@ -1,6 +1,6 @@
 """Time 20 seconds of a stage battle with two rivals and traffic, on Vulkan at 1x and 2x, on all allowed cores and on two.
 
-Meaningful only while nothing else uses the machine; the coordinator runs it. The scene is the first battle of stage 4 at 300 km/h.
+Meaningful only while nothing else uses the machine. The scene is the first battle of stage 4 at 300 km/h.
 It starts from a saved state and takes its pad input from tests/inputs/stage4-win.txt, so no driver process takes part. Make the
 state once, see docs/ACCEPTANCE.md, `fourth-mid`.
 

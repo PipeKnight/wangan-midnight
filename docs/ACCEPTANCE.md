@@ -31,7 +31,7 @@
 | `win-after` | `battle-win` | the rest of the same file | 13800 |
 | `lose-second` | `win-after` | none | 19700 |
 | `pre-second` | `win-after` | none | 14960 |
-| `second-win` | `pre-second` | `tests/inputs/stage2-win.txt`, `--timeout` above 1300 on a busy server | |
+| `second-win` | `pre-second` | `tests/inputs/stage2-win.txt`, `--timeout` above 1300 on a busy computer | |
 | `card-save` | `lose-second` | 19740 down, 19790 cross, 19920 left, 19960 cross | |
 | `card-round` | cold boot, `--card card-save` | 1000/1300/1600/1900 start, 2200 cross, 2350 down, 2400 cross, 2530 left, 2570 cross | |
 | `pre-third` | `second-mid` (state of the stage 2 replay at 16600) | `tests/inputs/stage2-win.txt` | 21700 |
