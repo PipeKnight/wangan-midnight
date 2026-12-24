@@ -1,0 +1,26 @@
+# Power-on with a blank memory card through name entry into the first story battle, for the setup (tools/desktop.py). FRAME:BUTTON:FRAMES
+730:left:6
+760:cross:6
+1000:start:6
+1300:start:6
+1600:start:6
+1900:start:6
+2200:cross:6
+2500:cross:6
+2800:cross:6
+3100:cross:6
+3400:cross:6
+3750:cross:6
+3850:start:6
+3950:cross:6
+4250:cross:6
+4550:cross:6
+4850:cross:6
+5150:cross:6
+5450:cross:6
+7760:cross:1200
+7900:left:12
+8000:left:12
+8100:left:12
+8250:left:12
+8400:left:12

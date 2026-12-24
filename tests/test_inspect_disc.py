@@ -5,7 +5,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-import disc
+import inspect_disc as disc
 
 
 def elf(entry=0x100000, size=64):

@@ -14,7 +14,8 @@
 | Time Attack | One full C1 lap, 5'06"890, kept in the records after a restart |
 | Mission mode | First mission won, kept by the card after a restart |
 | Classic pad, racing triggers, wheels, force feedback | Open (`LGDEV.IRX` suggests a Logitech wheel driver) |
-| Packages for Windows, Linux and macOS, RecompLauncher score | Open |
+| Packages for Windows, Linux and macOS | Setup, packages and workflow are written. The Linux package was built and starts. Windows and macOS packages, and the setup from a real disc: open |
+| RecompLauncher | The profile claims [five of six features](LAUNCHER.md). None has been tested with a finished package yet; score on the card open |
 
 ## Route (absolute frames, unformatted card)
 

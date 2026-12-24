@@ -6,7 +6,7 @@ set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 image=$(realpath "$1"); shift
 backend="$root/local/backend"
-python3 -I "$root/tools/disc.py" "$image" --backend "$backend" > "$root/local/disc.json"
+python3 -I "$root/tools/inspect_disc.py" "$image" --backend "$backend" > "$root/local/disc.json"
 for name in $(compgen -e | grep '^PS2_' | grep -vxE 'PS2_(JOBS|SIMD)' || true); do unset "$name"; done
 export PS2_JOBS="${PS2_JOBS:-6}"
 cd "$backend"
