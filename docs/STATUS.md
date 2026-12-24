@@ -122,7 +122,16 @@ faster when the player is close, and the free lane is to his right, not to his l
 the lost races, three of six passed him in the ramps, and two of six from saved states there won. `tests/inputs/stage7-win.txt`, from the
 state `stage6-full`, replays the stage alone; 31 of 31 captures are the same fully drawn and with skipped drawing.
 
-The next battle is the final stage: Akikawa Reina in a Skyline GT-R (R32), Yokohane line, 99 seconds.
+## Final stage
+
+The first battle is against Akikawa Reina in a Skyline GT-R (R32), Yokohane line, 99 seconds. **Won on time** with about 15% SP left, 16 m ahead.
+The Skyline pulls away by more than 100 m at the start, so the gauge is nearly empty when the player catches up. Eighteen attempts lost,
+nearly all just after the end of the road measured so far. With the road known to four seconds before the finish, four
+of six won. `tests/inputs/stage8-win.txt`, from the state `stage8-start`, replays the battle alone and gives 41 of 41 captures identical to the
+runs it was joined from.
+
+The stage does not end there. After a scene a second battle starts at once: Asakura Akio in the S30 Z and Akikawa again, two gauges, no time
+limit. It has been lost once with the player standing still: game over, then the menu. Winning it is open, so the scenario is not finished.
 
 ## Shared fixes taken over
 
@@ -147,8 +156,10 @@ during the build and waits for a decision for all ports. `focus-input` is alread
 The references in `tests/references/` are from the build with these fixes. Against the build before
 them the pictures of all runs differ by the 18 pixels above at most.
 
-Skipped drawing is not exact everywhere. In `mission-drive` the capture at frame 5,900, during a change of scene, is black when everything is
-drawn and shows the last picture when drawing is skipped. Old and new build agree in this. That reference is therefore fully drawn.
+Skipped drawing is exact in battles but not in scenes. Some scenes mix each picture with the one before (motion blur). When the frames between
+are not drawn, an old picture stays in the mix. After the first battle of the final stage this shows as a ghost of the driver's
+face over the road; fully drawn it is not there. In `mission-drive` it changes one capture during a change of scene (frame 5,900). The references
+`mission-drive`, `stage7-win` and `stage8-win` are fully drawn. The older ones hold for the way they were recorded.
 
 ## Speed
 
@@ -265,7 +276,7 @@ here, not a real console.
 
 ## Not seen or not tested
 
-* The final stage of the first scenario and what follows it, later missions, replays, the ending movie.
+* The second battle of the final stage and the end of the first scenario, later missions, replays, the ending movie.
 * Sound by ear, movie sync, frame rate and pacing. The test computer is shared, so run times outside the measurement above prove nothing.
 * A window, Windows or macOS builds, a live controller, analog pressure, wheels.
 * i.LINK Battle mode. The patch answers like a console with no cable. The driver still prints `sce1394SbEui64(): failed -1`.
@@ -288,4 +299,4 @@ Continue with `--from`. The full input route is in [ACCEPTANCE.md](ACCEPTANCE.md
 
 ## Next step
 
-Win the final stage of the first scenario. Listen to the recorded battle.
+Win the second battle of the final stage. Listen to the recorded battle.
