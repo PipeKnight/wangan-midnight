@@ -4,13 +4,15 @@
 | --- | --- |
 | Disc recognised by contents, unrelated and truncated images rejected | Real disc passes. Rejections tested on synthetic images |
 | Boot to title and menu | Passed, software renderer |
-| Story encounter from dialogue to result | Passed for stages 1 to 3, each lost and won |
+| Story encounter from dialogue to result | Passed for stages 1 to 3, each lost and won. Stage 4: first of two or more battles won |
 | Battle gauge | Passed: both drains, lead change, and a win by emptying the rival's gauge |
 | Night visibility | Readable in captures. Reference comparison open |
 | Graphics card renderer | C1 and Route 11 battles match the software renderer to 0.06% of pixels |
 | Sound | Captured, no gaps or clicks by measurement. Listening open |
 | Window, pacing | Open |
 | Save, reload, card format | Format, save, cold boot, load and overwrite passed. None of the four screens opened after a restart shows the stage wins |
+| Time Attack | One full C1 lap, 5'06"890. Record on the card open |
+| Saved states | One state on the lap result screen ignores the pad after loading. Open |
 | Mission mode | First mission won, kept by the card after a restart |
 | Classic pad, racing triggers, wheels, force feedback | Open (`LGDEV.IRX` suggests a Logitech wheel driver) |
 | Packages for Windows, Linux and macOS, RecompLauncher score | Open |
@@ -41,5 +43,9 @@
 | `mission-win` | `mission-drive` | `tests/inputs/mission1-win.txt` | 11400 |
 | `mission-save` | `mission-win` | 11440/11480/11520 down, 11600 cross, cross every 90 from 11900 to 12620, 12960 triangle, 13080 down, 13130 cross, 13260 left, 13300 cross | |
 | `mission-kept` | cold boot, `--card mission-save` | 1000/1300 start, 1500 right, 1640/1900 cross | |
+| `pre-fourth` | `third-win` | none | 27520 |
+| `fourth-win` | `pre-fourth` | `tests/inputs/stage4-win.txt` | 35550 |
+| `time-start` | cold boot, `--card card-save` | 1000/1300 start, 1500/1600 right, 1700 cross, cross every 200 from 1950 to 3750 | 3850 |
+| `lap-win` | `time-start` | `tests/inputs/c1-lap.txt`, then 23100/23400 cross | 22800 |
 
 Every press lasts 6 frames unless noted.

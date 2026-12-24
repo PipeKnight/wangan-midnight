@@ -75,6 +75,24 @@ alone (`tests/inputs/stage3-win.txt`) gives 35 of 35 identical captures.
 Five attempts: one win on time (3.5% SP left, rank E), this win, two losses (rival's gauge at about 23% and at 78%), and one
 stopped by my time limit. Below about 25% the gauge flashes, so `tools/gauge.py` is unreliable there and I read the pictures.
 
+## Fourth encounter, first battle
+
+Stage 4 starts with two rivals at once ("R200CLUB", 99 seconds, Bayshore line). The pilot wins the first battle **on time**: one
+rival's gauge is empty, the other is behind with about 77% left. Of the last six variants one won. Replaying the joined pad
+input from before the battle, fully drawn (`tests/inputs/stage4-win.txt`), gives 48 of 48 identical captures. The stage then
+continues without a result screen: a third club member starts another 70 second battle. That one is open.
+
+## Time Attack
+
+One complete lap of the C1 inner loop, start 23:00, RX-7 FC3S: **5'06"890, rank 1**, against the built-in 7'00"000. The game shows
+a record password. The lap was driven in two parts joined at a saved state. Replaying the joined pad input from the start
+line (`tests/inputs/c1-lap.txt`) gives the same time and 85 of 85 identical captures up to the finish. The road of the half that no
+rival had driven comes from the road geometry in guest memory.
+
+**Open fault:** a state saved on the result screen of that lap (`lap-win`, frame 22800) loads, and the game keeps drawing, but no press
+has any effect for 3,000 frames. The run that made the state left the screen after the same presses. Other saved states continue
+normally. The cause is not known. The record has not been saved to the card yet.
+
 ## Mission mode
 
 Open from the start. Series 1 (Asakura Akio in the S30 Z against Akikawa Reina): story text, garage dialogue, then a battle on the
@@ -123,7 +141,7 @@ differ by more than 8 levels. Both runs show the same battle and result.
 
 ## Not seen or not tested
 
-* Stage 4 and later, later missions, a finished Time Attack lap, replays, the ending movie.
+* The second battle of stage 4 and later, later missions, a Time Attack record on the card, replays, the ending movie.
 * Sound by ear, movie sync, frame rate and pacing. The server is shared, so its run times prove nothing.
 * A window, Windows or macOS builds, a live controller, analog pressure, wheels.
 * i.LINK Battle mode. The patch answers like a console with no cable. The driver still prints `sce1394SbEui64(): failed -1`.
