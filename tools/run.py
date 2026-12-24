@@ -32,6 +32,20 @@ def sheet(files, target, columns):
     canvas.save(target)
 
 
+def pad_options(path, first=0, last=None):
+    """Recorded pad input as runner options, for the frames from first to last."""
+    rows = [tuple(map(int, row.split())) for row in Path(path).read_text().splitlines()]
+    options = []
+    for (frame, buttons, stick), end in zip(rows, [row[0] for row in rows[1:]] + [rows[-1][0] + 1]):
+        frame, end = max(frame, first), end if last is None else min(end, last + 1)
+        if frame >= end:
+            continue
+        if buttons:
+            options += ["--press", f"{frame}:{'+'.join(name for bit, name in ((14, 'cross'), (15, 'square')) if buttons >> bit & 1)}:{end - frame}"]
+        options += ["--axis", f"{frame}:lx:{stick}:{end - frame}"]
+    return options
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("name")
@@ -71,12 +85,7 @@ def main():
     if args.save:
         command += ["--save-state", f"{args.save}:{out / 'route.state'}"]
     if args.inputs:
-        rows = [tuple(map(int, row.split())) for row in args.inputs.read_text().splitlines()]
-        ends = [row[0] for row in rows[1:]] + [rows[-1][0] + 1]
-        for (frame, buttons, stick), end in zip(rows, ends):
-            if buttons:
-                args.press.append(f"{frame}:{'+'.join(name for bit, name in ((14, 'cross'), (15, 'square')) if buttons >> bit & 1)}:{end - frame}")
-            args.axis.append(f"{frame}:lx:{stick}:{end - frame}")
+        command += pad_options(args.inputs)
     for flag, values in (("--press", args.press), ("--axis", args.axis)):
         for value in values:
             command += [flag, value]

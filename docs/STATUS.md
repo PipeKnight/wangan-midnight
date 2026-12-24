@@ -92,6 +92,17 @@ stage, that file alone gives 76 of 76 captures identical to the runs it was join
 Two of the ten variants stood still for minutes and hit their time limit. The server pauses all recompilation jobs at times, and both stopped
 at the same moment. Run again, both finished and won, with identical pictures up to the pause.
 
+## Speed
+
+`python3 -B tools/perf.py`, as a `gpu` job in a quiet window, times 1,200 frames of the first battle of stage 4: two rivals and
+traffic at about 300 km/h, Vulkan, 1x and 2x, on all allowed cores and on two. It prints average, 1% low and worst frame and
+writes `local/perf/results.json`. It needs the state `fourth-mid` (see ACCEPTANCE.md) and about three minutes. **No valid figures
+yet**: it has only run while other jobs were busy.
+
+Checked on 24 December 2026: all seven runs of a full trial ended at guest cycle 160,727,176,421 and nothing was compiled or
+interpreted while it measured. This scene needs no translation at run time. With the script and the game stopped for two seconds, it reported a pause of 2.0 s
+and measured again. The checks for compiling have not had a real case to catch; the one for late shaders has a unit test.
+
 ## Time Attack
 
 One complete lap of the C1 inner loop, start time 23:25, RX-7 FC3S: **5'06"890, rank 1**, against the built-in 7'00"000. The game shows

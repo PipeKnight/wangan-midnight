@@ -43,6 +43,7 @@
 | `mission-save` | `mission-win` | 11440/11480/11520 down, 11600 cross, cross every 90 from 11900 to 12620, 12960 triangle, 13080 down, 13130 cross, 13260 left, 13300 cross | |
 | `mission-kept` | cold boot, `--card mission-save` | 1000/1300 start, 1500 right, 1640/1900 cross | |
 | `pre-fourth` | `third-win` | none | 27520 |
+| `fourth-mid` | `pre-fourth` | `tests/inputs/stage4-win.txt`, `--frames 31560` | 31500 |
 | `fourth-win` | `pre-fourth` | `tests/inputs/stage4-win.txt` | 35550 |
 | `stage4-full` | `pre-fourth` | `tests/inputs/stage4-full-win.txt` | 41850 |
 | `time-start` | cold boot, `--card card-save` | 1000/1300 start, 1500/1600 right, 1700 cross, cross every 200 from 1950 to 3750 | 3850 |
