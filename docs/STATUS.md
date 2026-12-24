@@ -92,6 +92,16 @@ stage, that file alone gives 76 of 76 captures identical to the runs it was join
 Two of the ten variants stood still for minutes and hit their time limit. The server pauses all recompilation jobs at times, and both stopped
 at the same moment. Run again, both finished and won, with identical pictures up to the pause.
 
+## Fifth encounter
+
+Stage 5, Kuroki, Skyline GT-R (BCNR33), Bayshore line, 70 seconds. **Won on time**, 41.6% SP, clear time 1'10"000, rank D. The rival still
+has almost all of his gauge. Six attempts over the full length lost, then nine from a state halfway; one of ten
+over the last 17 seconds won. Several of the others were passed in the last second. The joined input is `tests/inputs/stage5-win.txt`, from
+the state `stage4-full`. It alone gives 35 of 35 captures identical to the runs it was joined from, and the same 35 fully drawn.
+
+After the result the game goes on by itself to the next rival, Kamiya in a Lancer Evolution, again with 70 seconds. The state
+`stage5-full` (frame 49950) is 20 seconds into that battle, with the player standing still.
+
 ## Speed
 
 `python3 -B tools/perf.py`, as a `gpu` job in a quiet window, times 1,200 frames of the first battle of stage 4: two rivals and
@@ -125,7 +135,7 @@ On 8 cores one frame stands out in every run: 31522, the 22nd after the state is
 * At 2x a smaller wait of 7 to 8 ms (13 to 15 ms per frame) follows at 256, 512, 768 and 1024 frames after loading. At 1x those frames take only about 3 ms longer.
 * Bomberman Kart's worst frame at 2x on 8 cores is also its 22nd after loading (5212 after 5190: 18.98 ms, 10.68 of it waiting).
   So it follows the start of the run and not the scene.
-* On two cores it hides among frames that wait anyway.
+* On two cores other frames wait too, so it does not stand out here. In Bomberman Kart it does at 1x (19.26 ms).
 * Measured without a real screen (SDL's dummy driver) and without a frame limit. Whether a player sees it is not known.
 * Not done: finding out what the window or submit thread does then. A start: log the submit and present threads around
   frames 20 to 24 and at every 256th frame, and look for a buffer that is filled for the first time or swept.
@@ -207,7 +217,7 @@ here, not a real console.
 
 ## Not seen or not tested
 
-* Stage 5 and later, later missions, replays, the ending movie.
+* Stage 6 and later, later missions, replays, the ending movie.
 * Sound by ear, movie sync, frame rate and pacing. The server is shared, so its run times prove nothing.
 * A window, Windows or macOS builds, a live controller, analog pressure, wheels.
 * i.LINK Battle mode. The patch answers like a console with no cable. The driver still prints `sce1394SbEui64(): failed -1`.
@@ -230,4 +240,4 @@ Continue with `--from`. The full input route is in [ACCEPTANCE.md](ACCEPTANCE.md
 
 ## Next step
 
-Win stage 5. Listen to the recorded battle.
+Win stage 6. Listen to the recorded battle.
