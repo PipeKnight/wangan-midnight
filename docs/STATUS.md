@@ -84,7 +84,7 @@ continues without a result screen: a third club member starts another 70 second 
 
 ## Time Attack
 
-One complete lap of the C1 inner loop, start 23:00, RX-7 FC3S: **5'06"890, rank 1**, against the built-in 7'00"000. The game shows
+One complete lap of the C1 inner loop, start time 23:25, RX-7 FC3S: **5'06"890, rank 1**, against the built-in 7'00"000. The game shows
 a record password. The lap was driven in two parts joined at a saved state. Replaying the joined pad input from the start
 line (`tests/inputs/c1-lap.txt`) gives the same time and 85 of 85 identical captures up to the finish. The road of the half that no
 rival had driven comes from the road geometry in guest memory.
@@ -92,6 +92,9 @@ rival had driven comes from the road geometry in guest memory.
 The result screen ignores Cross. Triangle opens RESULT MENU (RETRY, REPLAY, SAVE REPLAY DATA, EXIT). An earlier version of this
 file reported a saved-state fault here: that was wrong. The run that made the state had not left the screen either, and the same
 state (`lap-win`, frame 22800) reacts normally to Triangle.
+
+**The card keeps the record.** EXIT leads to the Time Attack menu, which has SAVE DATA. After that save and a cold boot with the
+card, RECORDS lists AAA 5'06"890, 23:25, FC3S first for this course, with the same password, above the two built-in times.
 
 ## Mission mode
 
@@ -141,7 +144,7 @@ differ by more than 8 levels. Both runs show the same battle and result.
 
 ## Not seen or not tested
 
-* The second battle of stage 4 and later, later missions, a Time Attack record on the card, replays, the ending movie.
+* The second battle of stage 4 and later, later missions, replays, the ending movie.
 * Sound by ear, movie sync, frame rate and pacing. The server is shared, so its run times prove nothing.
 * A window, Windows or macOS builds, a live controller, analog pressure, wheels.
 * i.LINK Battle mode. The patch answers like a console with no cable. The driver still prints `sce1394SbEui64(): failed -1`.
@@ -164,4 +167,4 @@ Continue with `--from`. The full input route is in [ACCEPTANCE.md](ACCEPTANCE.md
 
 ## Next step
 
-Finish stage 4 and check a Time Attack record after a restart. Listen to the recorded battle.
+Finish stage 4: its second battle is open. Listen to the recorded battle.

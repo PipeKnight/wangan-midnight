@@ -11,7 +11,7 @@
 | Sound | Captured, no gaps or clicks by measurement. Listening open |
 | Window, pacing | Open |
 | Save, reload, card format | Format, save, cold boot, load and overwrite passed. None of the four screens opened after a restart shows the stage wins |
-| Time Attack | One full C1 lap, 5'06"890. Record on the card open |
+| Time Attack | One full C1 lap, 5'06"890, kept in the records after a restart |
 | Mission mode | First mission won, kept by the card after a restart |
 | Classic pad, racing triggers, wheels, force feedback | Open (`LGDEV.IRX` suggests a Logitech wheel driver) |
 | Packages for Windows, Linux and macOS, RecompLauncher score | Open |
@@ -46,5 +46,7 @@
 | `fourth-win` | `pre-fourth` | `tests/inputs/stage4-win.txt` | 35550 |
 | `time-start` | cold boot, `--card card-save` | 1000/1300 start, 1500/1600 right, 1700 cross, cross every 200 from 1950 to 3750 | 3850 |
 | `lap-win` | `time-start` | `tests/inputs/c1-lap.txt`, then 23100/23400 cross | 22800 |
+| `lap-save` | `lap-win` | 23000 triangle, 23160/23200/23240 down, 23300 cross, 23640 down, 23700 cross, 23830 left, 23870 cross | |
+| `lap-kept` | cold boot, `--card lap-save` | 1000/1300 start, 1500/1600 right, 1700 cross, 1900/1950 down, 2000 cross | |
 
 Every press lasts 6 frames unless noted.

@@ -36,7 +36,10 @@ class Hook:
 def table(hook, line):
     """The car table sits a few words lower in Time Attack. Take the address that puts the player on the road."""
     for shift in (0, -0x20, -0x30, -0x10, 0x10, 0x20):
-        x, _, z = struct.unpack("<3f", hook.read(CARS + shift, 12))
+        spots = cars(hook, CARS + shift)
+        if not all(math.isfinite(v) for spot in spots for v in spot):  # a neighbouring address, not the table
+            continue
+        x, _, z = spots[0]
         if min(math.dist(point, (x, z)) for point in line.points) < 15:
             return CARS + shift
     return None
