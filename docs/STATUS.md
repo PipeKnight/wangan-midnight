@@ -96,8 +96,25 @@ at the same moment. Run again, both finished and won, with identical pictures up
 
 `python3 -B tools/perf.py`, as a `gpu` job in a quiet window, times 1,200 frames of the first battle of stage 4: two rivals and
 traffic at about 300 km/h, Vulkan, 1x and 2x, on all allowed cores and on two. It prints average, 1% low and worst frame and
-writes `local/perf/results.json`. It needs the state `fourth-mid` (see ACCEPTANCE.md) and about three minutes. **No valid figures
-yet**: it has only run while other jobs were busy.
+writes `local/perf/results.json`. It needs the state `fourth-mid` (see ACCEPTANCE.md) and about three minutes.
+
+Measured by the coordinator on 24 December 2026, 08:46 to 08:48, on the server's E-cores (Core i5-13500, 3.5 GHz), our other jobs
+paused, the card free, another project's jobs still running on the P-cores. Vulkan on an RTX 4000 SFF Ada, build 6565b947 with
+AVX2, 1,194 frames, drawing uncapped. The budget is 16.7 ms.
+
+| Cores | Scale | Average fps | 1% low fps | Worst frame | Frames over budget |
+|---|---|---|---|---|---|
+| 8 | 1x | 129.7 | 95.3 | 16.98 ms | 1 |
+| 8 | 2x | 90.1 | 71.2 | 19.78 ms | 1 |
+| 2 | 1x | 94.5 | 59.5 | 19.14 ms | 6 |
+| 2 | 2x | 79.4 | 53.5 | 19.88 ms | 42 |
+
+The card is far faster than a weak PC's, so this says nothing about slow graphics hardware.
+
+The worst frame on 8 cores is 31522, 22 frames after the state was loaded, at 1x and 2x and in the unmeasured runs too. The game does nothing
+special there: the emulation waits about 9 ms for the window thread and the processor does about 9 ms of extra work. At 2x a
+smaller wait of 7 to 8 ms follows every 256 frames. Bomberman Kart's worst frame at 2x is also the 22nd after loading (5212 after
+5190), so this is the shared backend, not this game. The cause is not found.
 
 Checked on 24 December 2026: all seven runs of a full trial ended at guest cycle 160,727,176,421 and nothing was compiled or
 interpreted while it measured. This scene needs no translation at run time. With the script and the game stopped for two seconds, it reported a pause of 2.0 s
