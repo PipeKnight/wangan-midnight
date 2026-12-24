@@ -75,12 +75,22 @@ alone (`tests/inputs/stage3-win.txt`) gives 35 of 35 identical captures.
 Five attempts: one win on time (3.5% SP left, rank E), this win, two losses (rival's gauge at about 23% and at 78%), and one
 stopped by my time limit. Below about 25% the gauge flashes, so `tools/gauge.py` is unreliable there and I read the pictures.
 
-## Fourth encounter, first battle
+## Fourth encounter
 
-Stage 4 starts with two rivals at once ("R200CLUB", 99 seconds, Bayshore line). The pilot wins the first battle **on time**: one
-rival's gauge is empty, the other is behind with about 77% left. Of the last six variants one won. Replaying the joined pad
-input from before the battle, fully drawn (`tests/inputs/stage4-win.txt`), gives 48 of 48 identical captures. The stage then
-continues without a result screen: a third club member starts another 70 second battle. That one is open.
+Stage 4 ("R200CLUB", Bayshore line) has two battles and one result screen. **Both are won on time**, clear time 2'49"000, 58.1% SP,
+rank D.
+
+1. Two rivals at once, 99 seconds. One rival's gauge is empty, the other is behind with about 77% left.
+2. A third club member, 70 seconds. The player leads when the time ends, with about 58% against 66%.
+
+The second battle took eleven lost attempts over its full length. The best one led with 17 seconds left; from a state saved
+there, eight of ten variants won. The winning inputs are joined in `tests/inputs/stage4-full-win.txt`. Replayed from before the
+stage, that file alone gives 76 of 76 captures identical to the runs it was joined from. The second battle, fully drawn, gives
+34 of 34 identical to the replay with skipped drawing. After the result the game looks for the next rival and starts stage 5
+(state `stage4-full`, frame 41850).
+
+Two of the ten variants stood still for minutes and hit their time limit. The server pauses all recompilation jobs at times, and both stopped
+at the same moment. Run again, both finished and won, with identical pictures up to the pause.
 
 ## Time Attack
 
@@ -144,7 +154,7 @@ differ by more than 8 levels. Both runs show the same battle and result.
 
 ## Not seen or not tested
 
-* The second battle of stage 4 and later, later missions, replays, the ending movie.
+* Stage 5 and later, later missions, replays, the ending movie.
 * Sound by ear, movie sync, frame rate and pacing. The server is shared, so its run times prove nothing.
 * A window, Windows or macOS builds, a live controller, analog pressure, wheels.
 * i.LINK Battle mode. The patch answers like a console with no cable. The driver still prints `sce1394SbEui64(): failed -1`.
@@ -167,4 +177,4 @@ Continue with `--from`. The full input route is in [ACCEPTANCE.md](ACCEPTANCE.md
 
 ## Next step
 
-Finish stage 4: its second battle is open. Listen to the recorded battle.
+Win stage 5. Listen to the recorded battle.
