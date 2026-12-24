@@ -11,7 +11,7 @@
 | Sound | Captured, no gaps or clicks by measurement. Listening open |
 | Window, pacing | Open |
 | Save, reload, card format | Format, save, cold boot, load and overwrite passed. None of the four screens opened after a restart shows the stage wins |
-| Mission mode | First mission won. Whether the card keeps it is open |
+| Mission mode | First mission won, kept by the card after a restart |
 | Classic pad, racing triggers, wheels, force feedback | Open (`LGDEV.IRX` suggests a Logitech wheel driver) |
 | Packages for Windows, Linux and macOS, RecompLauncher score | Open |
 
@@ -39,5 +39,7 @@
 | `card-two` | `rival3-log` | 26440 down, 26490 cross, 26620 left, 26660 cross | |
 | `mission-drive` | cold boot, `--card card-save` | 1000/1300 start, 1500 right, 1640/1900/2200/2500/2800 cross, cross every 120 from 3400 to 5920, 6130 cross held, stick 60 at 6900 and 200 at 7200 for 25 frames | 6100 |
 | `mission-win` | `mission-drive` | `tests/inputs/mission1-win.txt` | 11400 |
+| `mission-save` | `mission-win` | 11440/11480/11520 down, 11600 cross, cross every 90 from 11900 to 12620, 12960 triangle, 13080 down, 13130 cross, 13260 left, 13300 cross | |
+| `mission-kept` | cold boot, `--card mission-save` | 1000/1300 start, 1500 right, 1640/1900 cross | |
 
 Every press lasts 6 frames unless noted.

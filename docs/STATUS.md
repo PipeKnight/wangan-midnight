@@ -85,6 +85,10 @@ With the pilot the first mission is won: Reina's gauge runs empty with 26 second
 gauge left. Two attempts in the same round won, five before them failed. Replaying the pad input alone
 (`tests/inputs/mission1-win.txt`) gives 36 of 36 identical captures. After EXIT the story continues with a dialogue.
 
+**The card keeps the mission.** Before the win SELECT MISSION offers only series 1, marked NEW!. After the win, a save, and a cold
+boot with that card, series 1 has no mark and series 2 is offered as NEW!. So the game keeps mission progress, while no
+screen I opened shows stage wins of an unfinished scenario.
+
 ## Memory card
 
 The game formats the blank card, saves, and reports success. After a cold boot with only that card it says that the
@@ -142,4 +146,4 @@ Continue with `--from`. The full input route is in [ACCEPTANCE.md](ACCEPTANCE.md
 
 ## Next step
 
-Save after the first mission and look for it after a restart, finish stage 4 and a Time Attack lap. Listen to the recorded battle.
+Finish stage 4 and check a Time Attack record after a restart. Listen to the recorded battle.
