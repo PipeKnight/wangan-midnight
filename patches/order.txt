@@ -72,7 +72,7 @@ ilink-interrupt.patch
 test-driver.patch
 test-skip-draw.patch
 load-pads.patch
-simd-choice.patch
+build-simd.patch
 live-sse41.patch
 held-textures.patch
 state-version-message.patch

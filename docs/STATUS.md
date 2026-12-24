@@ -116,21 +116,24 @@ After it comes stage 7, Kijima Koichi in an RX-7 FC3S, again with 70 seconds.
 Thirteen patches of the sibling ports were added in one build and compared with the build before it: the first mission fully drawn with its
 saved state, the second battle of stage 4, stage 5 and a cold boot, 116 captures in all.
 
-* **`texel-rounding` changes pictures.** At most 12 of 286,720 pixels per capture, by one or two brightness steps, in the largest cases
+* **`texel-rounding` changes pictures.** At most 18 of 286,720 pixels per capture, by one or two brightness steps, in the largest cases
   around the gauges. The same build with only this fix taken out of `raster.cpp` gives 116 of 116 captures identical to the old
   ones, so the other twelve change none of them. On the graphics card 6, 2 and 0 pixels differ by one step (lap, battle, menu).
 * **The saved state differs in 39 of 42 million bytes**, the same with and without `texel-rounding`. Nearly all look like clocks. One
-  is a time that the game measures (585,711 before, 586,487 now). Which patch causes it is not yet known. `gif-path3`, which
-  lets the game see a Path 3 transfer as busy for a while, is the first suspect.
+  is a time that the game measures (585,711 before, 586,487 now). The cause is `gif-path3`, which lets the game see a Path 3 transfer
+  as busy for a while: the same build without it has the old value in all 39 bytes.
 * `tools/backend-tests.sh` builds and runs the backend's tests for the IOP threads and the controller path. All pass.
-* `simd-choice` is now only the choice of AVX2, SSE4.1 or SSE2 in the backend's `scripts/cxx.sh`. The runtime translation uses the
-  shared `live-sse41`. The SSE4.1 and SSE2 builds are not proven yet.
+* `build-simd` chooses AVX2, SSE4.1 or SSE2 for the processor of the building PC. It replaces this port's own patch with the same compiler
+  options. The runtime translation uses the shared `live-sse41`. The SSE4.1 and SSE2 builds give the same 116 captures and the same saved state as the AVX2 build. Neither
+  contains an AVX instruction. They ran on a processor with AVX2; no older processor has been tried.
 
 Left out: `gs-native32` and `z-parallel-draw` (Intel graphics) do not apply on top of the later scaling and mipmap work.
 `z-intel-dx12-draw` uses a variable that `gs-native32` declares, so alone it would break the Windows build. `achievements` downloads a library
 during the build and waits for a decision for all ports. `focus-input` is already part of `riding-input`.
 
-The references in `tests/references/` for stage 5 and earlier were recorded before `texel-rounding` and are being renewed.
+The references in `tests/references/` are from the build with these fixes, with two exceptions
+that still need a check. In `mission-drive` one capture during a change of scene (frame 5,900) was black before and shows the picture now. The
+pictures of `stage2-win` have not been compared yet, only their hashes, which differ.
 
 ## Speed
 
