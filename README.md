@@ -4,7 +4,7 @@ An independent port of *Wangan Midnight* (湾岸ミッドナイト, Genki, 2002)
 computer from your own disc and runs it in a window. It works with the Japanese disc `SLPS-20185`, version 1.02, only. The game's
 menus are in Japanese.
 
-Files are on the [Releases](https://github.com/PipeKnight/wangan-midnight/releases) page from v0.1.0 on.
+The current version is [0.1.1](docs/RELEASE-0.1.1.md). Its files are on the [Releases](https://github.com/PipeKnight/wangan-midnight/releases) page.
 **Nobody has played the port by hand yet**; the table below says what was tested and how.
 
 No game data is included. You need an image of your own disc: `.iso`, or `.bin` with raw CD sectors.
@@ -40,7 +40,7 @@ gh attestation verify WanganMidnight-Windows-x64.exe --repo PipeKnight/wangan-mi
 ```
 
 Start it and choose your disc image. The first start builds the game, which took about 10 minutes in my tests and needs about 260 MB, on Windows more for the build tools. Later starts go straight to the
-game. Keep the image where it is. Memory card, keys, quick saves and logs are kept in the data folder:
+game. A new version builds the game once more and keeps memory card, keys and quick saves. Keep the image where it is. Memory card, keys, quick saves and logs are kept in the data folder:
 `%LOCALAPPDATA%\WanganMidnightRecomp`, `~/.local/share/WanganMidnightRecomp` or
 `~/Library/Application Support/WanganMidnightRecomp`.
 

@@ -208,7 +208,7 @@ saved state after the mission is the same to the last byte. The new build was ma
   * Limits: digits that change more often than about every three quarters of a second still have half their lines while they run, and new
     lettering needs that long to become complete over a moving picture. Letters next to something that appears after a long dark stretch can
     look jagged for a field or two, and enlarged pictures show a few faint specks along moving edges. Nobody has judged it in motion on a
-    screen, and its cost on the graphics card has not been measured.
+    screen. What it costs the graphics card stands under [Speed](#speed).
 
 The references in `tests/references/` hold for both builds. Against the build before
 them the pictures of all runs differ by the 18 pixels above at most.
