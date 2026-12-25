@@ -4,8 +4,8 @@ An independent port of *Wangan Midnight* (湾岸ミッドナイト, Genki, 2002)
 computer from your own disc and runs it in a window. It works with the Japanese disc `SLPS-20185`, version 1.02, only. The game's
 menus are in Japanese.
 
-Files are on the [Releases](https://github.com/PipeKnight/wangan-midnight/releases) page from v0.1.0 on. If that page is empty, the
-first version is not out yet. **Nobody has played the port by hand yet**; the table below says what was tested and how.
+Files are on the [Releases](https://github.com/PipeKnight/wangan-midnight/releases) page from v0.1.0 on.
+**Nobody has played the port by hand yet**; the table below says what was tested and how.
 
 No game data is included. You need an image of your own disc: `.iso`, or `.bin` with raw CD sectors.
 
@@ -15,10 +15,10 @@ Everything was tested with programs that press the buttons, on Linux and without
 
 | | |
 | --- | --- |
-| Seen working | The story of the first scenario, every stage won up to the staff roll, the first mission, a full Time Attack lap of the C1, saving and loading on a memory card |
+| Seen working | The story of the first scenario, every stage won and the staff roll seen to its end, the first mission, a full Time Attack lap of the C1, saving and loading on a memory card |
 | Not tested by hand | Screen, sound and films, real controllers and wheels |
 | Not tested with a disc | A real Windows PC and a Mac. There the packages were only built, and tested with a made-up program |
-| Not seen | The end of the staff roll and the ending movie, later missions, replays, other Time Attack courses |
+| Not seen | The ending movie, later missions, replays, other Time Attack courses |
 | Does not work | i.LINK battles between two consoles |
 
 [Status](docs/STATUS.md) names the evidence, [acceptance](docs/ACCEPTANCE.md) what is open, and [launcher features](docs/LAUNCHER.md)

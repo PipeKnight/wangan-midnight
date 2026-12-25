@@ -134,13 +134,13 @@ The stage does not end there. After a scene a second battle starts at once: Asak
 visible time limit. With the player standing still it ends in game over and the menu.
 
 **Won on 25 December 2026**, by emptying Akio's gauge: clear time 4'10"283, 29.7% SP left, rank C, total time 13'58"466. After the result
-screen the closing lines and the staff roll with a password follow, so the first scenario is finished. I have seen the first 25
-seconds of the staff roll, not what comes after it.
+screen the closing lines and the staff roll with a password follow, so the first scenario is finished. The staff roll
+runs to its end at frame 88,200 without a fault that I can see. Then the game offers Akio's S30 Z for the scenario mode and waits for a button.
 
 The test driver went from saved state to saved state, 7.5 seconds at a time, and kept the best few of 464 short drives. It reads the positions of
 the cars and the gauges from the game's memory. `tests/inputs/stage8-final-win.txt` holds the pad input of the winning chain alone. From the
 state `stage8-second` it replays the whole battle in one go; 21 of 21 captures are identical to the drives it was joined from (with
-skipped drawing).
+skipped drawing). Fully drawn, the whole battle gives the same 68 of 68 captures.
 
 ## Shared fixes taken over
 
@@ -194,10 +194,11 @@ instructions. It took 8 minutes with four compile jobs on a shared server and ne
 power-on with a blank card into the first battle (`tests/prepare.route`) and compiles the 55 vector programs used on the way; the next start
 loaded all 55. The first mission needs at least two more and stage 5 one more, which are compiled during play.
 
-A trial AppImage of 0.1.0 did the same through the commands of the RecompLauncher profile: it refused a file that is no disc image,
+The published AppImage of 0.1.0 did the same through the commands of the RecompLauncher profile: it refused a file that is no disc image,
 built the game, and started it with all seven choices of the profile (display, resolution, controller layout), for 150 frames each with
-the software renderer on a dummy screen. Card and keys lie where the profile says. Setup and starts together took under 10 minutes. The
-tarball holds the same files and starts the finished build.
+the software renderer on a dummy screen. Card and keys lie where the profile says. Setup and starts together took 7 minutes. The
+tarball holds the same files and starts the finished build. On that build the end of the final battle gives 10 of 10 captures identical to
+the earlier runs, and the start of stage 5 matches 14 of 14 references. The files for Windows and macOS were only compared with their checksums.
 
 ## Pedal pressure
 
@@ -332,7 +333,7 @@ here, not a real console.
 
 ## Not seen or not tested
 
-* The end of the staff roll and what follows it, the ending movie, whether the card keeps a finished scenario, later missions, replays.
+* The ending movie, whether the card keeps a finished scenario, later missions, replays.
 * Sound by ear, movie sync, frame rate and pacing. The test computer is shared, so run times outside the measurement above prove nothing.
 * A window, Windows or macOS builds, a live controller, analog pressure, wheels.
 * i.LINK Battle mode. The patch answers like a console with no cable. The driver still prints `sce1394SbEui64(): failed -1`.
@@ -355,4 +356,4 @@ Continue with `--from`. The full input route is in [ACCEPTANCE.md](ACCEPTANCE.md
 
 ## Next step
 
-See the staff roll to its end and save the finished scenario. Listen to the recorded battle.
+Save the finished scenario. Listen to the recorded battle.
