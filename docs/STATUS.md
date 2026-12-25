@@ -135,7 +135,8 @@ visible time limit. With the player standing still it ends in game over and the 
 
 **Won on 25 December 2026**, by emptying Akio's gauge: clear time 4'10"283, 29.7% SP left, rank C, total time 13'58"466. After the result
 screen the closing lines and the staff roll with a password follow, so the first scenario is finished. The staff roll
-runs to its end at frame 88,200 without a fault that I can see. Then the game offers Akio's S30 Z for the scenario mode and waits for a button.
+runs to its end at frame 88,200 without a fault that I can see. Then the game unlocks Akio's S30 Z for the scenario, Time Attack and i.LINK battles, one
+confirmation each, and returns to the scenario menu.
 
 The test driver went from saved state to saved state, 7.5 seconds at a time, and kept the best few of 464 short drives. It reads the positions of
 the cars and the gauges from the game's memory. `tests/inputs/stage8-final-win.txt` holds the pad input of the winning chain alone. From the
@@ -300,7 +301,11 @@ I saved again after a session with stages 1 and 2 won and stage 3 lost, restarte
 the first page of Time Attack Records, Game Option and the Replay Theater menu. **None of them shows a stage win.** The
 scenario starts again at the car selection. The card does change with the wins: a counter at `0x6F4` went from 4461 to 8693,
 about 70 seconds of frames for the extra stage, and a byte in the time attack file (`0x4B4`) went from 2 to 3, the stage
-reached. That fits an arcade mode that keeps only finished runs, but I have not confirmed what either value means.
+reached. I have not confirmed what either value means.
+
+**A finished scenario is kept.** Saved after the staff roll and started from power-on with only that card, the game lists the run first in
+AC Scenario Records (13'58"466, 23:45, FC3S) and shows CHARACTER'S CAR as a seventh entry in the car selection, with Akio's S30 Z in it.
+With a card from before the win and the same buttons the list ends after six. So the card keeps finished runs only, as in an arcade.
 
 ## Sound of the winning battle
 
@@ -333,7 +338,7 @@ here, not a real console.
 
 ## Not seen or not tested
 
-* The ending movie, whether the card keeps a finished scenario, later missions, replays.
+* The ending movie, missions won after the first, replays.
 * Sound by ear, movie sync, frame rate and pacing. The test computer is shared, so run times outside the measurement above prove nothing.
 * A window, Windows or macOS builds, a live controller, analog pressure, wheels.
 * i.LINK Battle mode. The patch answers like a console with no cable. The driver still prints `sce1394SbEui64(): failed -1`.
@@ -356,4 +361,4 @@ Continue with `--from`. The full input route is in [ACCEPTANCE.md](ACCEPTANCE.md
 
 ## Next step
 
-Save the finished scenario. Listen to the recorded battle.
+Win the second mission, drive another Time Attack course. Listen to the recorded battle.

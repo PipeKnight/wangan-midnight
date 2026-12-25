@@ -96,7 +96,7 @@ def main():
         env = {k: v for k, v in os.environ.items() if not k.startswith("PS2_")}
         env.update(PS2_GPU_BACKEND="vulkan", PS2_SCALE=str(scale), PS2_AUTO_SCALE="0", PS2_NO_LIMIT="1", PS2_NO_LOG_COPY="1",
                    PS2_VU_LIVE=str(made / "vu"), PS2_VU_LIVE_DRAIN="1", PS2_EE_LIVE=str(made / "ee"),
-                   PS2_VU_CXX=shutil.which("clang++-18") or "clang++", PS2_FRAME_LOG="frames.txt",
+                   PS2_VU_CXX=shutil.which("clang++-18") or "clang++", PS2_FRAME_LOG="frames.txt", PS2_FIELD_LINES="1",
                    SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy")
         command = [runner, GAME / "disc" / disc["program"], "--disc", GAME / "disc.iso", "--ntsc", "--load-state", state,
                    "--frames", str(end), "--window", "--game-dir", folder, "--quick-dir", folder, "--no-record",

@@ -10,7 +10,7 @@
 | Graphics card renderer | C1, Route 11 and Bayshore battles, the lap and the main menu match the software renderer to 0.06% of pixels |
 | Sound | Captured, no gaps or clicks by measurement. Listening open |
 | Window, pacing | Open |
-| Save, reload, card format | Format, save, cold boot, load and overwrite passed. None of the four screens opened after a restart shows the stage wins |
+| Save, reload, card format | Format, save, cold boot, load and overwrite passed. A finished scenario is kept with its record and the car it unlocks. An unfinished one is not |
 | Time Attack | One full C1 lap, 5'06"890, kept in the records after a restart |
 | Mission mode | First mission won, kept by the card after a restart |
 | Classic pad, racing triggers, wheels, force feedback | Open (`LGDEV.IRX` suggests a Logitech wheel driver) |
@@ -52,7 +52,12 @@
 | `stage8-start` | `stage6-full` | `tests/inputs/stage7-win.txt` | 61900 |
 | `stage8-second` | `stage8-start` | `tests/inputs/stage8-win.txt` | 69900 |
 | `final-win` | `stage8-second` | `tests/inputs/stage8-final-win.txt`, to 82000 | 79600 |
-| `ending` | `final-win` | none, to 97000 | |
+| `ending2` | `final-win` | none | 88400 |
+| `after1` | `ending2` | 88600/88760/88920/89080 cross | 91100 |
+| `done-save` | `after1` | 91140 down, 91190 cross, 91320 left, 91360 cross | |
+| `done-car` | cold boot, `--card done-save` | 1000/1300 start, 1500/1750 cross, 1950 up, 2050/2350 cross | |
+| `done-records` | cold boot, `--card done-save` | 1000/1300 start, 1500 cross, 1700/1760 down, 1820 cross | |
+| `mission2` | cold boot, `--card mission-save` | 1000/1300 start, 1500 right, 1640/1900 cross, 2200 right, 2350 cross, cross every 160 from 2700 to 7500 | |
 | `time-start` | cold boot, `--card card-save` | 1000/1300 start, 1500/1600 right, 1700 cross, cross every 200 from 1950 to 3750 | 3850 |
 | `lap-win` | `time-start` | `tests/inputs/c1-lap.txt`, then 23100/23400 cross | 22800 |
 | `lap-save` | `lap-win` | 23000 triangle, 23160/23200/23240 down, 23300 cross, 23640 down, 23700 cross, 23830 left, 23870 cross | |
