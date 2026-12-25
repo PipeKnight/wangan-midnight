@@ -2,8 +2,10 @@
 
 snap FIRST LAST STEP   hold the accelerator and save guest memory every STEP frames, to find addresses
 log                    leave the pad alone and write every car's position to cars.txt
-race LINE [PACE] [LOOK] [RIVAL]   follow LINE from tools/road.py; PACE scales the rival's best speed there, LOOK is the
-                       preview in s, RIVAL the slot of the rival's car (1 or 2, see docs/STATUS.md)
+race LINE [PACE] [LOOK] [RIVAL] [LANE]   follow LINE from tools/road.py; PACE scales the rival's best speed there, LOOK is the
+                       preview in s (below 0: follow the bend of an exact line instead, firmness in rad/s), RIVAL the slot of the rival's car (1 or 2, see docs/STATUS.md),
+                       LANE the preferred distance from the line in m
+pedals THROTTLE BRAKE  hold Cross and Square at these pressures (0 to 255) and write the speed in km/h to speed.txt
 """
 import math
 from pathlib import Path
@@ -14,6 +16,7 @@ import sys
 CARS, STRIDE, COUNT = 0x715560, 0xB70, 9
 SIGN = -1  # the stick direction that increases atan2(dz, dx)
 CROSS, SQUARE = 1 << 14, 1 << 15
+GAUGES, FULL = 0x724C94, 5000000  # player, rivals 1 and 2 as integers; valid during a battle
 
 
 class Hook:
@@ -48,6 +51,10 @@ def table(hook, line):
 def cars(hook, address=CARS):
     data = hook.read(address, STRIDE * COUNT)
     return [struct.unpack_from("<3f", data, i * STRIDE) for i in range(COUNT)]
+
+
+def gauges(hook):
+    return " ".join(f"{v / FULL:.3f}" for v in struct.unpack("<3i", hook.read(GAUGES, 12)))
 
 
 def log(hook, folder):
@@ -129,8 +136,27 @@ def steer(line, me, yaw, rate, v, shift, look):
     return max(0, min(255, round(128 + SIGN * math.copysign(min(127, 12 + amount), wish))))
 
 
-def race(hook, folder, path, pace=1.0, look=0.35, rival=1):
-    pace, look, rival = float(pace), float(look), int(rival)
+def follow(line, me, yaw, rate, v, shift, firm):
+    """Stick value from the bend of the road plus corrections for angle and distance, where the car will be after the delay.
+    Unlike steer() it does not cut bends, so it needs a smooth, exact line. FIRM is the correction speed in rad/s."""
+    delay = 0.25
+    heading = yaw + rate * delay
+    spot = me[0] + v * delay * math.cos(yaw + rate * delay / 2), me[1] + v * delay * math.sin(yaw + rate * delay / 2)
+    last = len(line.points) - 1
+    i = min(range(line.at, min(last, line.at + 40) + 1), key=lambda k: math.dist(line.points[k], spot))
+    a, b = line.points[max(0, i - 2)], line.points[min(last, i + 2)]
+    angle = math.remainder(math.atan2(b[1] - a[1], b[0] - a[0]) - heading, math.tau)
+    away = max(-3.0, min(3.0, shift - line.side(i, spot)))
+    near = line.bend[max(0, i - 5):i + 6]
+    wish = v * sum(near) / len(near) + 2 * firm * angle + firm ** 2 * away / max(v, 15.0)
+    amount = abs(wish) / (0.0018 + 0.2 / max(v, 12.0))
+    if amount < 1:
+        return 128
+    return max(0, min(255, round(128 + SIGN * math.copysign(min(127, 12 + amount), wish))))
+
+
+def race(hook, folder, path, pace=1.0, look=0.35, rival=1, lane=0.0):
+    pace, look, rival, lane = float(pace), float(look), int(rival), float(lane)
     line = Line(path)
     last = yaw = before = None
     rate, address = 0.0, None
@@ -156,14 +182,14 @@ def race(hook, folder, path, pace=1.0, look=0.35, rival=1):
             # Choose the clear lane nearest to the line and to the car, among the positions the road allows.
             here, blocks, low, high = line.side(at, me), [], -3.0, 1.0
             for i, spot in enumerate(spots):
-                if i == 0 or yaw is None or before is None or math.dist(spot, me) > 220:
+                if i == 0 or yaw is None or before is None or math.dist(spot, me) > (220 if look > 0 else 420):
                     continue
                 gap = (spot[0] - me[0]) * math.cos(yaw) + (spot[1] - me[1]) * math.sin(yaw)
                 closing = v - math.dist(spot, before[i]) * 60
                 wait = max(0.0, gap - 5) / max(closing, 0.1)
                 if gap < -5 or (wait > 6 and gap > 12) or (closing < 1 and gap > 7):  # do not weave behind a car that is not getting closer
                     continue
-                near = min(range(at, min(len(line.points), at + 115)), key=lambda k: math.dist(line.points[k], spot))
+                near = min(range(at, min(len(line.points), at + (115 if look > 0 else 190))), key=lambda k: math.dist(line.points[k], spot))
                 if abs(offset := line.side(near, spot)) < 10:
                     blocks.append((offset, math.exp(-min(wait, 6) / 2.5), gap))
             before = spots
@@ -173,7 +199,7 @@ def race(hook, folder, path, pace=1.0, look=0.35, rival=1):
             spots_wide = [low + 0.4 * k for k in range(int(max(0.0, high - low) / 0.4) + 1)]
             def cost(s):
                 through = sum(80 for b, _, gap in blocks if gap < 6 + 0.6 * v and min(s, here) + 1 < b < max(s, here) - 1)
-                return abs(s) + 0.4 * abs(s - here) + through + sum(60 * near * max(0.0, 2.9 - abs(s - b)) for b, near, _ in blocks)
+                return abs(s - lane) + 0.4 * abs(s - here) + through + sum(60 * near * max(0.0, 2.9 - abs(s - b)) for b, near, _ in blocks)
             want = min(spots_wide, key=cost)
             shift += max(-0.09, min(0.09, want - shift))
             limit, gone = 99.0, 0.0
@@ -185,7 +211,7 @@ def race(hook, folder, path, pace=1.0, look=0.35, rival=1):
                     break
             if cost(want) > 80:  # no clear lane: follow instead of hitting someone
                 limit = min(limit, v - 1)
-            stick = steer(line, me, yaw, rate, v, shift, look) if yaw is not None else 128
+            stick = 128 if yaw is None else steer(line, me, yaw, rate, v, shift, look) if look > 0 else follow(line, me, yaw, rate, v, shift, -look)
             buttons = SQUARE if v > limit + 2 else CROSS if v < limit else 0
             stuck = stuck + 1 if v < 2 and at > 5 else 0
             if stuck > 60:
@@ -193,13 +219,26 @@ def race(hook, folder, path, pace=1.0, look=0.35, rival=1):
             if back:
                 back -= 1
                 buttons, stick = SQUARE, 255 - stick
+            left = gauges(hook) if frame % 30 == 0 else ""  # memory can only be read before the pad is set
             hook.pad(buttons, stick)
             if (buttons, stick) != held:
                 held = buttons, stick
                 inputs.write(f"{frame} {buttons} {stick}\n")
             if frame % 30 == 0:
                 out.write(f"{frame} at {at}/{len(line.points)} v {v * 3.6:.0f} limit {limit * 3.6:.0f} off {line.side(at, me):.1f} blocks {[round(b, 1) for b, _, _ in blocks]} room {low:.1f},{high:.1f} shift {shift:.1f} "
-                          f"stick {stick} buttons {buttons:04x} rival {math.dist(me, spots[rival]):.0f}\n")
+                          f"stick {stick} buttons {buttons:04x} rival {math.dist(me, spots[rival]):.0f} gauges {left}\n")
+
+
+def pedals(hook, folder, throttle, brake):
+    last = None
+    with open(folder / "speed.txt", "w") as out:
+        while (frame := hook.frame()) is not None:
+            me = cars(hook)[0]
+            out.write(f"{frame} {math.dist(me, last) * 216 if last else 0:.2f}\n")
+            last = me
+            if throttle:
+                hook.commands.write(b"P" + struct.pack("<BB", 14, throttle))
+            hook.pad((CROSS if throttle else 0) | (SQUARE if brake else 0), 128, brake)
 
 
 def snap(hook, folder, first, last, step):
@@ -212,6 +251,6 @@ def snap(hook, folder, first, last, step):
 if __name__ == "__main__":
     folder, mode, *rest = sys.argv[1:]
     try:
-        {"snap": snap, "log": log, "race": race}[mode](Hook(Path(folder)), Path(folder), *(int(v) if v.isdigit() else v for v in rest))
+        {"snap": snap, "log": log, "race": race, "pedals": pedals}[mode](Hook(Path(folder)), Path(folder), *(int(v) if v.isdigit() else v for v in rest))
     except (BrokenPipeError, ConnectionResetError):
         pass

@@ -93,4 +93,5 @@ vif-in-place.patch
 upstream-tile-spans.patch
 upstream-shape-append.patch
 upstream-packed-triplets.patch
+field-lines.patch
 host-uploads.patch

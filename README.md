@@ -15,11 +15,10 @@ Everything was tested with programs that press the buttons, on Linux and without
 
 | | |
 | --- | --- |
-| Seen working | The story of the first scenario through all seven stages before the final one and the first battle of the final stage, the first mission, a full Time Attack lap of the C1, saving and loading on a memory card |
-| Not won | The last battle of the first scenario, against Asakura Akio. It runs, but no test has won it, so nobody has seen the ending |
+| Seen working | The story of the first scenario, every stage won up to the staff roll, the first mission, a full Time Attack lap of the C1, saving and loading on a memory card |
 | Not tested by hand | Screen, sound and films, real controllers and wheels |
 | Not tested with a disc | A real Windows PC and a Mac. There the packages were only built, and tested with a made-up program |
-| Not seen | Later missions, replays, other Time Attack courses |
+| Not seen | The end of the staff roll and the ending movie, later missions, replays, other Time Attack courses |
 | Does not work | i.LINK battles between two consoles |
 
 [Status](docs/STATUS.md) names the evidence, [acceptance](docs/ACCEPTANCE.md) what is open, and [launcher features](docs/LAUNCHER.md)
@@ -40,7 +39,7 @@ checksums. GitHub's tool shows where a file comes from:
 gh attestation verify WanganMidnight-Windows-x64.exe --repo PipeKnight/wangan-midnight
 ```
 
-Start it and choose your disc image. The first start builds the game, which can take tens of minutes. Later starts go straight to the
+Start it and choose your disc image. The first start builds the game, which took about 10 minutes in my tests and needs about 260 MB, on Windows more for the build tools. Later starts go straight to the
 game. Keep the image where it is. Memory card, keys, quick saves and logs are kept in the data folder:
 `%LOCALAPPDATA%\WanganMidnightRecomp`, `~/.local/share/WanganMidnightRecomp` or
 `~/Library/Application Support/WanganMidnightRecomp`.

@@ -52,7 +52,7 @@ def main():
     parser.add_argument("name")
     parser.add_argument("--from", dest="state", help="NAME of the run whose state to continue")
     parser.add_argument("--frames", type=int, required=True, help="last frame")
-    parser.add_argument("--every", type=int, default=120)
+    parser.add_argument("--every", type=int, default=120, help="save a picture every so many frames; 0 saves none, so that a window shows what a player sees")
     parser.add_argument("--press", action="append", default=[], metavar="FRAME:BUTTON[:FRAMES]")
     parser.add_argument("--axis", action="append", default=[])
     parser.add_argument("--inputs", type=Path, help='recorded pad input, "frame buttons left-stick-x" per change, replayed without the hook')
@@ -64,8 +64,9 @@ def main():
     parser.add_argument("--gpu", action="store_true", help="render on the graphics card; needs a gpu slot")
     parser.add_argument("--sound", action="store_true", help="write everything the sound chip puts out to chip.wav")
     parser.add_argument("--pilot", help="arguments for tools/pilot.py, which sets the pad through the PS2_DRIVE hook")
-    parser.add_argument("--build", default=BUILD, help="another folder below local/backend/build")
+    parser.add_argument("--build", default=BUILD, help="another folder below local/backend/build, or with a / in it the folder of a finished player setup")
     parser.add_argument("--timeout", type=int, default=1500)
+    parser.add_argument("--set", action="append", default=[], metavar="PS2_NAME=VALUE", help="setting of the runner")
     parser.add_argument("--trace", action="append", default=[], help="extra runner flag, e.g. --trace=--trace-iop")
     args = parser.parse_args()
     out = ROOT / "local/runs" / args.name
@@ -73,9 +74,10 @@ def main():
         parser.error(f"{out} exists; choose a new name")
     out.mkdir(parents=True)
     disc = json.loads((ROOT / "local/disc.json").read_text())
-    runner = BACKEND / "build" / args.build / "ps2run"
+    player = ROOT / args.build if "/" in args.build else None
+    runner = player / "build/ps2run" if player else BACKEND / "build" / args.build / "ps2run"
     command = [runner, GAME / "disc" / disc["program"], "--disc", GAME / "disc.iso", "--ntsc", "--game-dir", GAME,
-               "--frames", str(args.frames), "--frame-every", str(args.every), "--frames-dir", out,
+               "--frames", str(args.frames), *(("--frame-every", str(args.every), "--frames-dir", out) if args.every else ()),
                "--misses", out / "misses.txt", "--memcard", out / "card.ps2", "--rtc", "1000000000", "--no-record", *args.trace]
     if args.card:
         shutil.copyfile(ROOT / "local/runs" / args.card / "card.ps2", out / "card.ps2")
@@ -96,7 +98,10 @@ def main():
     if args.skip_draw:  # patches/test-skip-draw.patch
         env["PS2_TEST_DRAW_EVERY"] = str(args.every)
     env.update(PS2_GS="gpu" if args.gpu else "soft", PS2_VU_RECORD=str(GAME / "vu1"), PS2_VU0_RECORD=str(GAME / "vu0"),
-               PS2_EE_LIVE=str(ROOT / ("local/ee" if Path(args.build).name == BUILD else f"local/ee-{args.build}")) if args.live else "0")
+               PS2_EE_LIVE=str(ROOT / ("local/ee" if Path(args.build).name == BUILD else f"local/ee-{args.build}")) if args.live and not player else "0")
+    if player:  # as tools/desktop.py starts it
+        env.update(PS2_VU_LIVE=str(player / "vu"), PS2_VU_LIVE_DRAIN="1", PS2_VU_CXX=os.environ.get("CXX") or shutil.which("clang++") or shutil.which("clang++-18"))
+    env.update(value.split("=", 1) for value in args.set)
     if args.sound:
         env["PS2_DUMP_AUDIO"] = str(out / "chip.wav")
     pilot = None

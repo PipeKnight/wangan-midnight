@@ -1,6 +1,6 @@
 # Wangan Midnight — development status
 
-23 December 2026. Early development, no release. Everything below was run headless on Linux x64 with the
+First written on 23 December 2026, before the first release. Everything below was run headless on Linux x64 with the
 **software renderer** unless noted, from an empty (unformatted) memory card. "Seen" means that a saved capture shows it.
 
 ## Disc
@@ -36,7 +36,7 @@ Before: 20 of 20 captures black. After: the game boots with the same input.
 * Battle gauge: both fill at the start. While the rival leads, the player's gauge turns orange and drains to empty,
   which ends the battle.
 * Night visibility at 640x448: road, barriers, lane markings, buildings, mirror and rival are readable, also in a tunnel.
-  The HUD digits have all their rows.
+  The HUD digits have all their rows; single letters needed `field-lines` (see below).
 * Holding Cross accelerates (up to 182 km/h in a capture). Left taps move the car from the right wall to the left wall.
 
 Captures with compiled VU programs are identical to the interpreted ones: 20 of 20 in the menus, 17 of 17 up to the
@@ -130,8 +130,17 @@ nearly all just after the end of the road measured so far. With the road known t
 of six won. `tests/inputs/stage8-win.txt`, from the state `stage8-start`, replays the battle alone and gives 41 of 41 captures identical to the
 runs it was joined from.
 
-The stage does not end there. After a scene a second battle starts at once: Asakura Akio in the S30 Z and Akikawa again, two gauges, no time
-limit. It has been lost once with the player standing still: game over, then the menu. Winning it is open, so the scenario is not finished.
+The stage does not end there. After a scene a second battle starts at once: Asakura Akio in the S30 Z and Akikawa again, two gauges and no
+visible time limit. With the player standing still it ends in game over and the menu.
+
+**Won on 25 December 2026**, by emptying Akio's gauge: clear time 4'10"283, 29.7% SP left, rank C, total time 13'58"466. After the result
+screen the closing lines and the staff roll with a password follow, so the first scenario is finished. I have seen the first 25
+seconds of the staff roll, not what comes after it.
+
+The test driver went from saved state to saved state, 7.5 seconds at a time, and kept the best few of 464 short drives. It reads the positions of
+the cars and the gauges from the game's memory. `tests/inputs/stage8-final-win.txt` holds the pad input of the winning chain alone. From the
+state `stage8-second` it replays the whole battle in one go; 21 of 21 captures are identical to the drives it was joined from (with
+skipped drawing).
 
 ## Shared fixes taken over
 
@@ -153,17 +162,60 @@ Left out: `gs-native32` and `z-parallel-draw` (Intel graphics) do not apply on t
 `z-intel-dx12-draw` uses a variable that `gs-native32` declares, so alone it would break the Windows build. `achievements` downloads a library
 during the build and waits for a decision for all ports. `focus-input` is already part of `riding-input`.
 
-**Taken over since, not yet compared with the build before:** `decode-index`, `vif-in-place`, `upstream-tile-spans`, `upstream-shape-append`,
-`upstream-packed-triplets`, `quick-load-version-notice`, `host-uploads`, and for tests `no-sdl-picture` and a newer `test-driver`. The whole
-stack applies; the proof with the captures follows. `achievements-bracket-path` is left out, because this port has no achievements.
+**A second round, 25 December 2026:** `decode-index`, `vif-in-place`, `upstream-tile-spans`, `upstream-shape-append`, `upstream-packed-triplets`,
+`quick-load-version-notice`, `host-uploads`, and for tests `no-sdl-picture` and a newer `test-driver`. With the software renderer they change
+nothing: the first mission fully drawn, stage 5, the second battle of stage 4 and a cold boot give 116 of 116 identical captures, and the
+saved state after the mission is the same to the last byte. The new build was made by the player setup, the old one by `tools/port.sh`.
+`achievements-bracket-path` is left out, because this port has no achievements.
 
-The references in `tests/references/` are from the build before these. Against the build before
+* `host-uploads` watches for very slow copies to the graphics card (Linux with NVIDIA). Stage 4 on the card at 4x, 20 captures, gives the same
+  pictures without a change, with the change forced after 200 copies, and with the other way from the start. The log of the forced run says "from now
+  on uploads go through ordinary memory" and counts 200 copies before and 400 after. The real fault has not been seen here.
+* The lap, the battle and the main menu on the card are identical to the build before, one capture each.
+
+* `field-lines` (from Battle Gear 3) was added last. The game draws 224 lines per field and moves the whole display up by half a line in
+  every second field, so that a TV shows the two halves of each letter between each other. The window mixed both at the same height, which
+  smeared the upper edges of the letters. With `PS2_FIELD_LINES=1`, which the player setup sets, names, digits and signs are complete in
+  window pictures of stages 1 and 4. Saved captures hold one field and do not change: stage 5, the second battle of stage 4 and a cold boot
+  give 80 of 80 identical ones. `tools/run.py --every 0` saves none, so that a window shows what a player sees.
+
+The references in `tests/references/` hold for both builds. Against the build before
 them the pictures of all runs differ by the 18 pixels above at most.
 
 Skipped drawing is exact in battles but not in scenes. Some scenes mix each picture with the one before (motion blur). When the frames between
 are not drawn, an old picture stays in the mix. After the first battle of the final stage this shows as a ghost of the driver's
 face over the road; fully drawn it is not there. In `mission-drive` it changes one capture during a change of scene (frame 5,900). The references
 `mission-drive`, `stage7-win` and `stage8-win` are fully drawn. The older ones hold for the way they were recorded.
+
+## Player setup
+
+`tools/desktop.py --prepare` built the game from the real disc on Linux on 25 December 2026: 72 units, no rejected code addresses, no unsupported
+instructions. It took 8 minutes with four compile jobs on a shared server and needs about 260 MB. It then plays from
+power-on with a blank card into the first battle (`tests/prepare.route`) and compiles the 55 vector programs used on the way; the next start
+loaded all 55. The first mission needs at least two more and stage 5 one more, which are compiled during play.
+
+A trial AppImage of 0.1.0 did the same through the commands of the RecompLauncher profile: it refused a file that is no disc image,
+built the game, and started it with all seven choices of the profile (display, resolution, controller layout), for 150 frames each with
+the software renderer on a dummy screen. Card and keys lie where the profile says. Setup and starts together took under 10 minutes. The
+tarball holds the same files and starts the finished build.
+
+## Pedal pressure
+
+The game reads how hard Cross and Square are pressed. Each run held one pressure from the same moment: Cross for 88 frames in the first
+battle, starting at 90 km/h, Square for 116 frames in stage 4, starting at 318 km/h. Speed at the end:
+
+| Cross | 10 | 20 | 30 | 40 | 48 | 56 | 60 to 255 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| km/h | 75 | 76 | 81 | 91 | 100 | 112 | 117 |
+
+| Square | 0 to 4 | 8 | 20 | 40 | 80 | 100 | 120 | 128 to 255 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| km/h | 299 | 273 | 257 | 248 | 223 | 209 | 173 | 162 |
+
+So the throttle is full at 60 and the brake at about 128 of 255. The setup spreads the analog triggers over 20 to 60 and 8 to 128
+(`PS2_PAD_PEDAL_RANGE`). The runtime's controller test passes with it for the classic and the racing trigger layout. In the wheel layout 6 of
+22 checks fail with it, because they compare with the fixed values of the full range; half travel gives 39 and 66, as it should, and
+releasing and unplugging the pedals still work. Without the range all 22 pass. No real controller or wheel has been tried.
 
 ## Speed
 
@@ -280,7 +332,7 @@ here, not a real console.
 
 ## Not seen or not tested
 
-* The second battle of the final stage and the end of the first scenario, later missions, replays, the ending movie.
+* The end of the staff roll and what follows it, the ending movie, whether the card keeps a finished scenario, later missions, replays.
 * Sound by ear, movie sync, frame rate and pacing. The test computer is shared, so run times outside the measurement above prove nothing.
 * A window, Windows or macOS builds, a live controller, analog pressure, wheels.
 * i.LINK Battle mode. The patch answers like a console with no cable. The driver still prints `sce1394SbEui64(): failed -1`.
@@ -290,9 +342,9 @@ here, not a real console.
 
 * Shared: the general runtime patches (through the Tourist Trophy stack in `patches/order.txt`), content-based disc
   recognition and the `CDDATA.LOC`/`CDDATA.000` archive layout.
-* Not needed so far: `txrz-hud.patch`. It matches Zero's own counter textures, and the digits here are complete.
+* Not needed so far: `txrz-hud.patch`. It matches Zero's own counter textures, and the digits here are complete with `field-lines`.
 * Left out for now, optional: wide race camera, texture filtering, achievements.
-* `riding-input.patch` adds Tourist Trophy's B and Z keys. Later patches depend on it. Replace those bindings before a release.
+* `riding-input.patch` puts Square (brake) on the B key and Triangle (back) on Z, as in the other PipeKnight ports. The F1 menu can change them.
 
 ## Reproduce
 
@@ -303,4 +355,4 @@ Continue with `--from`. The full input route is in [ACCEPTANCE.md](ACCEPTANCE.md
 
 ## Next step
 
-Win the second battle of the final stage. Listen to the recorded battle.
+See the staff roll to its end and save the finished scenario. Listen to the recorded battle.

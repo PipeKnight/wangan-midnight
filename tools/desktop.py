@@ -26,6 +26,9 @@ CARD = "WanganMidnight.ps2"
 LIB = ".dll" if os.name == "nt" else ".dylib" if sys.platform == "darwin" else ".so"
 # From power-on with a blank card through name entry into the first battle of the story.
 ROUTES = {"prepare": 9000}
+# Pressures between which the game goes from no reaction to full throttle, then the same for the brake, measured with tools/pilot.py
+# (docs/STATUS.md). The analog triggers are spread over them, so that their whole travel counts.
+PEDALS = "20-60,8-128"
 ENTRIES = ROOT / "tools/entries.txt"  # code addresses the translator cannot find by itself
 RUNNER = "build/ps2run" + EXE
 
@@ -81,7 +84,8 @@ def installed(slot):
 def environment(slot, compiler, api="auto"):
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith("PS2_")}
     env.update(PS2_EE_LIVE="0", PS2_VU_LIVE=str(slot / "vu"), PS2_VU_LIVE_DRAIN="1", PS2_VU_CXX=str(compiler),
-               PS2_WHEEL_FFB="off", PS2_WINDOW_TITLE=TITLE, PS2_NO_LOG_COPY="1")
+               PS2_WHEEL_FFB="off", PS2_WINDOW_TITLE=TITLE, PS2_NO_LOG_COPY="1",
+               PS2_FIELD_LINES="1")  # the game splits its text over two fields; see docs/STATUS.md
     if api == "software":
         env["PS2_GS"] = "cpu"
     elif api != "auto":
@@ -188,7 +192,7 @@ def play(args, slot, info, image, compiler):
     data = args.data_dir
     (data / "logs").mkdir(parents=True, exist_ok=True)
     env = environment(slot, compiler, args.api)
-    env.update(PS2_KEYS=str(data / "keys.ini"), PS2_PAD_PROFILE=args.controls)
+    env.update(PS2_KEYS=str(data / "keys.ini"), PS2_PAD_PROFILE=args.controls, PS2_PAD_PEDAL_RANGE=PEDALS)
     if args.size:
         env["PS2_WINDOW_SIZE"] = args.size
     if args.presentation == "sdl":
