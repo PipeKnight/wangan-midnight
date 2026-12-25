@@ -1,0 +1,98 @@
+diff --git a/runtime/src/gs/field_motion.hpp b/runtime/src/gs/field_motion.hpp
+--- a/runtime/src/gs/field_motion.hpp
++++ b/runtime/src/gs/field_motion.hpp
+@@ -27,7 +27,16 @@
+ 
+ inline bool field_motion() {
+     static const char *value = std::getenv("PS2_FIELD_MOTION");
+-    static const bool on = value && std::strcmp(value, "1") == 0;
++    static const bool on = value && (std::strcmp(value, "1") == 0 || std::strcmp(value, "2") == 0);
++    return on;
++}
++
++// PS2_FIELD_MOTION=2, for games whose lettering has digits that change with every picture: only where both kinds of field have stood still is
++// lettering fixed. Such digits come round to the same few shapes, so a part of one can stand still in one kind of field, and mixed with the
++// other kind it would show two digits at once. The price: edges of letters that lie in one kind of field only are not completed.
++inline bool field_motion_both() {
++    static const char *value = std::getenv("PS2_FIELD_MOTION");
++    static const bool on = value && std::strcmp(value, "2") == 0;
+     return on;
+ }
+ 
+@@ -39,6 +48,7 @@
+     static constexpr std::uint8_t kFresh = 32;
+     std::vector<std::uint8_t> kind[2];  // of the last field of each kind
+     int newest = 0;                     // the kind of the newest field
++    bool both = field_motion_both();
+ 
+     void clear() { kind[0].clear(), kind[1].clear(); }
+     void add(const std::uint32_t *now, const std::uint32_t *before, std::size_t count, bool low) {
+@@ -57,7 +67,7 @@
+     bool fixed(std::size_t i) const {
+         const std::uint8_t a = kind[newest][i], b = kind[!newest][i];
+         const bool still = (a & 31) >= kFieldStill, last_still = (b & 31) >= kFieldStill;
+-        return (still && b != kFresh) || (last_still && a != kFresh);
++        return both ? still && last_still : (still && b != kFresh) || (last_still && a != kFresh);
+     }
+ };
+ 
+diff --git a/runtime/src/gs/gpu/gpu.cpp b/runtime/src/gs/gpu/gpu.cpp
+--- a/runtime/src/gs/gpu/gpu.cpp
++++ b/runtime/src/gs/gpu/gpu.cpp
+@@ -169,7 +169,7 @@
+ // Blit::blend of blit.wgsl for the picture g_field: half a field line is one line of the full picture, g_scale rows
+ std::uint32_t blend_word(bool mix) {
+     const bool low = g_low_field[g_now_slot], last_low = g_low_field[g_last_slot];
+-    return (mix ? 1u : 0u) | (mix && g_motion ? 2u | g_scale << 24 : 0u) | (low ? g_scale << 8 : 0u) | (last_low ? g_scale << 16 : 0u);
++    return (mix ? 1u : 0u) | (mix && g_motion ? 2u | (field_motion_both() ? 4u : 0u) | g_scale << 24 : 0u) | (low ? g_scale << 8 : 0u) | (last_low ? g_scale << 16 : 0u);
+ }
+ 
+ #ifdef _WIN32
+diff --git a/runtime/src/gs/gpu/blit.wgsl b/runtime/src/gs/gpu/blit.wgsl
+--- a/runtime/src/gs/gpu/blit.wgsl
++++ b/runtime/src/gs/gpu/blit.wgsl
+@@ -8,7 +8,7 @@
+     height: u32,
+     current: u32,
+     previous: u32,
+-    blend: u32,  // bit 0: mix both fields; bit 1: only where the picture stands still (PS2_FIELD_MOTION), bits 24 to 31: the picture's scale; bits 8 to 15 and 16 to 23: rows by which the current and the previous one lie lower (PS2_FIELD_LINES)
++    blend: u32,  // bit 0: mix both fields; bit 1: only where the picture stands still (PS2_FIELD_MOTION), bit 2: lettering is fixed only where both fields are (PS2_FIELD_MOTION=2), bits 24 to 31: the picture's scale; bits 8 to 15 and 16 to 23: rows by which the current and the previous one lie lower (PS2_FIELD_LINES)
+     out_width: u32,
+     out_height: u32,
+     options: u32,
+@@ -78,7 +78,7 @@
+     let last = pixels[blit.previous + u32(at.y - i32((blit.blend >> 16u) & 255u)) * blit.width + u32(at.x)];
+     let still = ((now >> 26u) & 31u) <= 9u;
+     let last_still = ((last >> 26u) & 31u) <= 9u;
+-    let fixed_here = (still && (last & 0x80000000u) != 0u) || last_still;
++    let fixed_here = select((still && (last & 0x80000000u) != 0u) || last_still, still && last_still, (blit.blend & 4u) != 0u);
+     var around = array<vec2<i32>, 13>(vec2<i32>(0, 0), vec2<i32>(-2, 0), vec2<i32>(2, 0), vec2<i32>(0, -2), vec2<i32>(0, 2), vec2<i32>(-4, 0),
+         vec2<i32>(4, 0), vec2<i32>(0, -4), vec2<i32>(0, 4), vec2<i32>(-4, -4), vec2<i32>(4, -4), vec2<i32>(-4, 4), vec2<i32>(4, 4));
+     for (var i = 0; i < 13; i = i + 1) {
+diff --git a/tests/field_motion.cpp b/tests/field_motion.cpp
+--- a/tests/field_motion.cpp
++++ b/tests/field_motion.cpp
+@@ -103,6 +103,23 @@
+         }
+         if (old) ++failed, std::printf("FAIL %s: %d pixels hold an older picture\n", car ? "a parked car starts to move" : "a digit changes", old);
+     }
++    // A running digit: a pixel that keeps its colour in the even fields and changes in the odd ones. PS2_FIELD_MOTION=2 takes it from the newest field.
++    for (const bool both : {false, true}) {
++        const std::size_t width = 40, height = 20, digit = 10 * width + 20, text = digit + 10;
++        std::vector<std::uint32_t> field[4], out(width * height);
++        ps2::gs::StillCount still;
++        still.both = both;
++        for (int t = 0; t < 61; ++t) {
++            field[3].swap(field[2]), field[2].swap(field[1]), field[1].swap(field[0]);
++            field[0].assign(width * height, 0xFF000000u + static_cast<std::uint32_t>(t % 3) * 0x303030u);
++            field[0][digit] = t & 1 ? (t % 3 ? kNew : kOdd) : kEven;
++            field[0][text] = t & 1 ? kOdd : kEven;
++            if (t >= 3) ps2::gs::mix_still(out.data(), field[0].data(), field[1].data(), field[2].data(), field[3].data(), width, height, 1, &still, t & 1);
++        }
++        const std::uint32_t mixed = (kEven & field[1][digit]) + (((kEven ^ field[1][digit]) & 0xFEFEFEFEu) >> 1);
++        if (out[digit] != (both ? kEven : mixed)) ++failed, std::printf("FAIL running digit, both %d: %08x\n", both, out[digit]);
++        if (out[text] != kMixed) ++failed, std::printf("FAIL lettering, both %d: %08x\n", both, out[text]);
++    }
+     // Fields that go missing: lettering that is only in the odd fields' rows stays, and nothing moving is mixed.
+     {
+         const std::size_t width = 40, height = 20, text = 10 * width + 20;

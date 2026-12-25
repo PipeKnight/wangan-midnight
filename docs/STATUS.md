@@ -179,19 +179,26 @@ saved state after the mission is the same to the last byte. The new build was ma
   smeared the upper edges of the letters. With `PS2_FIELD_LINES=1`, which the player setup sets, names, digits and signs are complete in
   window pictures of stages 1 and 4. Saved captures hold one field and do not change: stage 5, the second battle of stage 4 and a cold boot
   give 80 of 80 identical ones. `tools/run.py --every 0` saves none, so that a window shows what a player sees.
-* `field-motion` (from Battle Gear 3) and `field-motion-text` (new) follow it for 0.1.1. The game draws a new picture for every field, 60 a
+* `field-motion` (from Battle Gear 3), `field-motion-text` (new) and `field-motion-both` (from Battle Gear 3) follow it for 0.1.1. The game draws a new picture for every field, 60 a
   second, so mixing two fields showed whatever moved twice: in 0.1.0 the number plate of the RX-7 in stage 1 reads "KK..OO" in a bend. With
-  `PS2_FIELD_MOTION=1`, which the player setup sets, what moves comes from the newest field alone. That alone broke up the lettering, which
+  `PS2_FIELD_MOTION=1` what moves comes from the newest field alone. That alone broke up the lettering, which
   lies over the moving road all the time: "FC3S" and the name of the road lost half their lines whenever a wall or a sign passed behind them.
   `field-motion-text` counts for how long each pixel has kept its colour. After 22 fields of its kind (about three quarters of a second) it
   counts as fixed and stays complete. When something changes after standing still that long, in the pixel or within four lines of it, the
   newest field alone is shown, so that no old digit is mixed into a new one. It also keeps the last two fields of each kind apart: a field can
   be missing when the card is not done in time, and in the order of arrival the rule then compared fields with different rows.
+  * That alone brought back mixed numbers: a pixel counted as fixed when it stood still in one kind of field, and running digits keep coming
+    round to the same few shapes. With `field-motion-both` and `PS2_FIELD_MOTION=2`, which the player setup sets, it must have stood still in
+    both kinds. Counted on 349 successive fields of a Time Attack lap: parts of an older number in the running lap time in 70 fields without
+    any lettering rule, in 215 with `field-motion-text` alone and in 70 with both. The fixed lettering there stays as complete (0.5 % and less
+    from one field only, 1.5 % for the small labels). The numbers on the dials pay for it: 10 to 14 % instead of 5 to 8 %, against 36 to 49 %
+    without the rule. Taking only the field before for the condition was tried too; it mixed more of the moving road and helped no digit.
   * The picture reaches the window in two ways: directly from the card (WebGPU, the default, the rule is in the shaders) or through SDL (the
     rule is in C++). Pictures of stages 1 and 4 were taken both ways at 1920x1080 and 4x, and directly also with every seventh field left out
     (`PS2_TEST_DROP_FIELDS=7`). In 24 of them cars and plates are there once and sharp and the lettering is complete. In 83 enlarged samples
     of "STAGE" and "FC3S" some lines are missing only in the first pictures after a state is loaded and where a bright lamp has just come
-    up behind the letters.
+    up behind the letters. Those were taken with the value 1. With 2, 14 whole pictures from the same runs and a lap look the same, and 16
+    enlarged ones of the running lap time show one clear number each.
   * The backend's test `ps2fieldmotiontest` covers lettering over a moving picture, a digit that changes after a long time, a parked car that
     starts to move and missing fields, without game data. It tests the C++ version; the shaders were only checked in the pictures, none of
     which caught the very field in which a digit changes. Saved captures do not change: 80 of 80 are the same as before.
