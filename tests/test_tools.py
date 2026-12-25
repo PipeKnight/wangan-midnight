@@ -129,6 +129,19 @@ class Player(unittest.TestCase):
                 result = subprocess.run([sys.executable, "-I", "-B", ROOT / name, "--help"], capture_output=True, text=True)
                 self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_the_package_takes_what_patches_add(self):
+        import package
+        with tempfile.TemporaryDirectory() as folder:
+            source, patch = Path(folder) / "native", Path(folder) / "new.patch"
+            (source / "runtime").mkdir(parents=True)
+            for name, content in (("CMakeLists.txt", ""), ("LICENSE", ""), ("runtime/a.cpp", '#include "b.h"\n#include "far.h"\n'), ("runtime/b.h", ""), ("runtime/notes.txt", "")):
+                (source / name).write_text(content)
+            with self.assertRaisesRegex(RuntimeError, "runtime/b.h"):
+                package.runtime_files(source, [])
+            patch.write_text("--- /dev/null\n+++ b/runtime/b.h\n@@ -0,0 +1 @@\n+\n")
+            names = [f.relative_to(source).as_posix() for f in package.runtime_files(source, [patch])]
+            self.assertEqual(names, ["CMakeLists.txt", "LICENSE", "runtime/a.cpp", "runtime/b.h"])
+
     def test_the_version_stands_in_one_place(self):
         import package
         for name in ("Launcher.cs", "appdata.xml"):

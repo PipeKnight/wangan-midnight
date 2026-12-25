@@ -56,18 +56,33 @@ def portable_installer(source):
     return script + "\n"
 
 
+FOLDERS = ("cmake", "runtime", "recomp", "host", "tests")
+
+
+def runtime_files(source, patches):
+    """The patched runtime's files that a package takes. Whatever a patch adds to these folders belongs to it, with any ending."""
+    added = {name for patch in patches for name in re.findall(r"^--- /dev/null\n\+\+\+ b/(\S+)", text(patch).decode(), re.M)}
+    files = {source / "CMakeLists.txt", source / "LICENSE"}
+    for folder in FOLDERS:
+        files |= {f for f in (source / folder).rglob("*") if f.is_file() and (f.relative_to(source).as_posix() in added or
+                  f.suffix in (".cmake", ".cpp", ".hpp", ".wgsl", ".inc") or f.name in ("LICENSE", "NOTICE", "rcheevos-LICENSE.txt"))}
+    left = {f.name: f for folder in FOLDERS for f in (source / folder).rglob("*") if f.is_file() and f not in files}
+    for file in files:  # an included file that stays behind would only fail in the player's build
+        for name in re.findall(r'^\s*#\s*include\s*"([^"]+)"', file.read_text(encoding="utf-8", errors="replace"), re.M):
+            missing = left.get(name.rsplit("/", 1)[-1])
+            if missing and missing.name not in {f.name for f in files}:
+                raise RuntimeError(f"The package lacks {missing.relative_to(source).as_posix()}, which {file.relative_to(source).as_posix()} includes")
+    return sorted(files, key=lambda f: f.relative_to(source).as_posix())
+
+
 def support(dest, work):
     """Everything a package needs besides its entry point. The runtime is patched here, so players need no Git."""
     dest.mkdir(parents=True)
     with tempfile.TemporaryDirectory(dir=work) as temp:
         source = Path(temp) / "native"
         backend.prepare(source, work / "downloads", source_only=True)
-        files = [source / "CMakeLists.txt", source / "LICENSE"]
-        for folder in ("cmake", "runtime", "recomp", "host", "tests"):
-            files += [f for f in (source / folder).rglob("*") if f.is_file() and
-                      (f.suffix in (".cmake", ".cpp", ".hpp", ".wgsl", ".inc") or f.name in ("LICENSE", "NOTICE", "rcheevos-LICENSE.txt"))]
         with zipfile.ZipFile(dest / backend.BUNDLE.name, "w") as archive:  # fixed dates: the player's build stays valid
-            for file in sorted(files, key=lambda f: f.relative_to(source).as_posix()):
+            for file in runtime_files(source, backend.patches()):
                 archive.writestr(zipfile.ZipInfo(file.relative_to(source).as_posix()), text(file), compress_type=zipfile.ZIP_STORED)
         if os.name == "nt":
             (dest / "portable.ps1").write_text(portable_installer(source), encoding="utf-8-sig")
