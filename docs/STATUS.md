@@ -221,7 +221,7 @@ releasing and unplugging the pedals still work. Without the range all 22 pass. N
 
 ## Speed
 
-`python3 -B tools/perf.py`, as a `gpu` job in a quiet window, times 1,200 frames of the first battle of stage 4: two rivals and
+`python3 -B tools/perf.py`, on a quiet computer, times 1,200 frames of the first battle of stage 4 (`--scenes start` adds the start of the first battle): two rivals and
 traffic at about 300 km/h, Vulkan, 1x and 2x, on all allowed cores and on two. It prints average, 1% low and worst frame and
 writes `local/perf/results.json`. It needs the state `fourth-mid` (see ACCEPTANCE.md) and about three minutes.
 
@@ -288,6 +288,17 @@ gauge left. Two attempts in the same round won, five before them failed. Replayi
 boot with that card, series 1 has no mark and series 2 is offered as NEW!. So the game keeps mission progress, while no
 screen I opened shows stage wins of an unfinished scenario.
 
+**The second mission is won too.** Akio against Shima Tatsuya and Hiramoto, 99 seconds from the Fukagawa line to the Bayshore line; whoever
+leads when the time ends wins. One of six drives won, with 2.5% of the gauge left. `tests/inputs/mission2-win.txt`, from the state
+`m2-pre`, leads to MISSION CLEAR! again: 20 of 20 captures up to the end of the drive are the same, and 46 of 46 fully drawn and with
+skipped drawing. With the car standing still the mission fails after 50 seconds, when the gauge is empty.
+
+After a save and a cold boot with that card series 3 is offered as NEW!. It runs through its story to the battle, whose goal is to exceed
+300 km/h on the Akasaka straight. That one is not won yet.
+
+**The game's own replay** of the second mission runs through the whole race with changing cameras and returns to the result menu. I looked at
+one picture every 200 frames.
+
 ## Memory card
 
 The game formats the blank card, saves, and reports success. After a cold boot with only that card it says that the
@@ -338,7 +349,7 @@ here, not a real console.
 
 ## Not seen or not tested
 
-* The ending movie, missions won after the first, replays.
+* The ending movie, missions after the third, saved replays.
 * Sound by ear, movie sync, frame rate and pacing. The test computer is shared, so run times outside the measurement above prove nothing.
 * A window, Windows or macOS builds, a live controller, analog pressure, wheels.
 * i.LINK Battle mode. The patch answers like a console with no cable. The driver still prints `sce1394SbEui64(): failed -1`.
@@ -361,4 +372,4 @@ Continue with `--from`. The full input route is in [ACCEPTANCE.md](ACCEPTANCE.md
 
 ## Next step
 
-Win the second mission, drive another Time Attack course. Listen to the recorded battle.
+Win the third mission, drive another Time Attack course. Listen to the recorded battle.
