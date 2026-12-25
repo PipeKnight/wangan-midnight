@@ -322,8 +322,13 @@ After a save and a cold boot with that card series 3 is offered as NEW!.
 straight at the end. The speedometer at the finish seems to decide: 300 won, 299 in a drive with the same measured top speed was MISSION FAILURE!. It took a
 driver that follows the opponents' line and about 230 short drives of the last two bends and the straight. `tests/inputs/mission3-win.txt`,
 from the state `m3-pre`, leads to the win in one go; 45 of 45 captures are the same fully drawn and with skipped drawing. The card keeps it:
-after a save and a cold boot series 4 is offered as NEW!, Shima in the Blackbird against Yamanaka, whose goal is to be first through the
-Shiodome S-curve. Its story runs up to the battle, which is not driven yet.
+after a save and a cold boot series 4 is offered as NEW!.
+
+**The fourth mission is won.** Shima in the Blackbird against Yamanaka, 4.4 km on the C1; the goal is to be first through the Shiodome S-curve.
+Four drives of the whole way lost, the closest by 20 m. Of 24 drives of the last kilometre two show MISSION CLEAR!; the recordings of at least
+seven more that were ahead end before the result. `tests/inputs/mission4-win.txt`, from the state `m4-pre`, leads to the win in one go, 41 of
+41 captures the same fully drawn and with skipped drawing. After a save and a cold boot series 5 is offered as NEW!: Akio against Shima and
+Aizawa, whose gauge must run empty in time. Its story runs up to the battle, which is not driven yet.
 
 **The game's own replay** of the second mission runs through the whole race with changing cameras and returns to the result menu. I looked at
 one picture every 200 frames.
@@ -378,7 +383,7 @@ here, not a real console.
 
 ## Not seen or not tested
 
-* The ending movie, missions after the fourth, saved replays.
+* The ending movie, missions after the fifth, saved replays.
 * Sound by ear, movie sync, frame rate and pacing. The test computer is shared, so run times outside the measurement above prove nothing.
 * A window, Windows or macOS builds, a live controller, analog pressure, wheels.
 * i.LINK Battle mode. The patch answers like a console with no cable. The driver still prints `sce1394SbEui64(): failed -1`.
@@ -401,4 +406,4 @@ Continue with `--from`. The full input route is in [ACCEPTANCE.md](ACCEPTANCE.md
 
 ## Next step
 
-Drive another Time Attack course and the fourth mission. Listen to the recorded battle.
+Drive another Time Attack course and the fifth mission. Listen to the recorded battle.
