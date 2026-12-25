@@ -173,6 +173,7 @@ def race(hook, folder, path, pace=1.0, look=0.35, rival=1, lane=0.0):
             v = math.hypot(vx, vz)
             if v > 120:  # the cars are placed anew between scenes
                 v, vx, vz, yaw = 0.0, 0.0, 0.0, None
+                line.at = None
             line.extend(spots[rival])
             at = line.locate(me)
             heading = math.atan2(vz, vx) if v > 3 else yaw

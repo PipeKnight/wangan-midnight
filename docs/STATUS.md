@@ -316,8 +316,14 @@ leads when the time ends wins. One of six drives won, with 2.5% of the gauge lef
 `m2-pre`, leads to MISSION CLEAR! again: 20 of 20 captures up to the end of the drive are the same, and 46 of 46 fully drawn and with
 skipped drawing. With the car standing still the mission fails after 50 seconds, when the gauge is empty.
 
-After a save and a cold boot with that card series 3 is offered as NEW!. It runs through its story to the battle, whose goal is to exceed
-300 km/h on the Akasaka straight. That one is not won yet.
+After a save and a cold boot with that card series 3 is offered as NEW!.
+
+**The third mission is won as well.** Akio against Shima Tatsuya and Masaki on the C1, 6 km; the goal is to exceed 300 km/h on the Akasaka
+straight at the end. The speedometer at the finish seems to decide: 300 won, 299 in a drive with the same measured top speed was MISSION FAILURE!. It took a
+driver that follows the opponents' line and about 230 short drives of the last two bends and the straight. `tests/inputs/mission3-win.txt`,
+from the state `m3-pre`, leads to the win in one go; 45 of 45 captures are the same fully drawn and with skipped drawing. The card keeps it:
+after a save and a cold boot series 4 is offered as NEW!, Shima in the Blackbird against Yamanaka, whose goal is to be first through the
+Shiodome S-curve. Its story runs up to the battle, which is not driven yet.
 
 **The game's own replay** of the second mission runs through the whole race with changing cameras and returns to the result menu. I looked at
 one picture every 200 frames.
@@ -372,7 +378,7 @@ here, not a real console.
 
 ## Not seen or not tested
 
-* The ending movie, missions after the third, saved replays.
+* The ending movie, missions after the fourth, saved replays.
 * Sound by ear, movie sync, frame rate and pacing. The test computer is shared, so run times outside the measurement above prove nothing.
 * A window, Windows or macOS builds, a live controller, analog pressure, wheels.
 * i.LINK Battle mode. The patch answers like a console with no cable. The driver still prints `sce1394SbEui64(): failed -1`.
@@ -395,4 +401,4 @@ Continue with `--from`. The full input route is in [ACCEPTANCE.md](ACCEPTANCE.md
 
 ## Next step
 
-Win the third mission, drive another Time Attack course. Listen to the recorded battle.
+Drive another Time Attack course and the fourth mission. Listen to the recorded battle.

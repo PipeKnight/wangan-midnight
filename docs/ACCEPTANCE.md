@@ -12,7 +12,7 @@
 | Window, pacing | Open |
 | Save, reload, card format | Format, save, cold boot, load and overwrite passed. A finished scenario is kept with its record and the car it unlocks. An unfinished one is not |
 | Time Attack | One full C1 lap, 5'06"890, kept in the records after a restart |
-| Mission mode | First two missions won, each kept by the card after a restart. The third runs up to its battle |
+| Mission mode | First three missions won, each kept by the card after a restart. The fourth runs up to its battle |
 | Classic pad, racing triggers, wheels, force feedback | Open (`LGDEV.IRX` suggests a Logitech wheel driver) |
 | Packages for Windows, Linux and macOS | v0.1.0 is published. Its Linux AppImage set the game up from the real disc and started it. Windows and macOS: built without game data only, never set up from a disc |
 | RecompLauncher | The profile claims [five of six features](LAUNCHER.md). Each was tried with the Linux AppImage, without the launcher. Score on its card open |
@@ -62,6 +62,10 @@
 | `m2-save` | `mission2-skip` | 14340/14380/14420 down, 14500 cross, cross every 90 from 14800 to 15070, 15400 triangle, 15520 down, 15570 cross, 15700 left, 15740 cross | |
 | `m2-replay` | `mission2-skip` | 14340 cross | |
 | `mission3` | cold boot, `--card m2-save` | 1000/1300 start, 1500 right, 1640/1900 cross, 2150/2230 right, 2380 cross, cross every 160 from 2700 to 8800 | 2360 |
+| `m3-pre` | `mission3`, saved at 2360 | 2380 cross, cross every 160 from 2700 to 8300 | 8330 |
+| `mission3-skip` | `m3-pre` | `tests/inputs/mission3-win.txt` | 15000 |
+| `m3-save` | `mission3-skip` | 15040/15080/15120 down, 15200 cross, cross every 90 from 15500 to 15770, 16100/16400 triangle, 16520 down, 16570 cross, 16700 left, 16740 cross | |
+| `mission4` | cold boot, `--card m3-save` | 1000/1300 start, 1500 right, 1640/1900 cross, 2150/2230/2310 right, 2460 cross, cross every 160 from 2780 to 9400 | 2440 |
 | `mission2` | cold boot, `--card mission-save` | 1000/1300 start, 1500 right, 1640/1900 cross, 2200 right, 2350 cross, cross every 160 from 2700 to 7500 | 2330 |
 | `time-start` | cold boot, `--card card-save` | 1000/1300 start, 1500/1600 right, 1700 cross, cross every 200 from 1950 to 3750 | 3850 |
 | `lap-win` | `time-start` | `tests/inputs/c1-lap.txt`, then 23100/23400 cross | 22800 |
