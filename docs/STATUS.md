@@ -255,22 +255,33 @@ releasing and unplugging the pedals still work. Without the range all 22 pass. N
 traffic at about 300 km/h, Vulkan, 1x and 2x, on all allowed cores and on two. It prints average, 1% low and worst frame and
 writes `local/perf/results.json`. It needs the state `fourth-mid` (see ACCEPTANCE.md) and about three minutes.
 
-Measured on 24 December 2026 on the E-cores of a Core i5-13500 (3.5 GHz), with the graphics card free and unrelated work still running
-on the P-cores. Vulkan on an RTX 4000 SFF Ada, build 6565b947 with
-AVX2, 1,194 frames, drawing uncapped. The budget is 16.7 ms.
+Version 0.1.0 as published, measured on 25 December 2026 on the E-cores of a Core i5-13500 (3.5 GHz) with nothing else running. Vulkan on an
+RTX 4000 SFF Ada, AVX2, 1,194 frames of each scene, drawing uncapped. The budget is 16.7 ms.
 
-| Cores | Scale | Average fps | 1% low fps | Worst frame | Frames over budget |
-|---|---|---|---|---|---|
-| 8 | 1x | 129.7 | 95.3 | 16.98 ms | 1 |
-| 8 | 2x | 90.1 | 71.2 | 19.78 ms | 1 |
-| 2 | 1x | 94.5 | 59.5 | 19.14 ms | 6 |
-| 2 | 2x | 79.4 | 53.5 | 19.88 ms | 42 |
+| Cores | Scale | Scene | Average fps | 1% low fps | Worst frame | Frames over budget |
+|---|---|---|---|---|---|---|
+| 2 | 1x | busy | 139.1 | 80.7 | 14.15 ms | 0 |
+| 2 | 1x | start | 123.9 | 74.5 | 15.04 ms | 0 |
+| 4 | 1x | busy | 196.0 | 137.3 | 8.17 ms | 0 |
+| 4 | 1x | start | 177.7 | 122.1 | 9.10 ms | 0 |
+| 8 | 1x | busy | 211.4 | 174.0 | 6.18 ms | 0 |
+| 8 | 1x | start | 194.8 | 166.7 | 7.03 ms | 0 |
+| 2 | 2x | busy | 116.9 | 71.8 | 17.65 ms | 1 |
+| 2 | 2x | start | 106.3 | 68.2 | 15.94 ms | 0 |
+| 4 | 2x | busy | 133.7 | 96.4 | 10.73 ms | 0 |
+| 4 | 2x | start | 123.9 | 81.5 | 17.31 ms | 1 |
+| 8 | 2x | busy | 156.0 | 122.6 | 11.85 ms | 0 |
+| 8 | 2x | start | 146.5 | 116.7 | 14.04 ms | 0 |
 
-The card is far faster than a weak PC's, so this says nothing about slow graphics hardware.
+A second round on two and four cores at 1x gave averages within 2 % and 1% lows within 5 %. Two such cores are enough for full speed at 1x.
+The script draws to SDL's dummy window, so the picture's way to a real window is left out, and with it the mixing of the two fields on the
+card. The card is far faster than a weak PC's, so this says nothing about slow graphics hardware.
 
 ### The slow 22nd frame after loading a state (shared backend, open)
 
-On 8 cores one frame stands out in every run: 31522, the 22nd after the state is loaded. Its neighbours, in ms:
+On 24 December 2026, with other work on the computer, one frame stood out in every run on 8 cores: 31522, the 22nd after the state is loaded.
+On the quiet computer the 22nd frame still takes 2 to 4 ms longer than its neighbours in three of four runs on 8 cores, but at most 9.62 ms, so
+it stays within the budget. In the busy battle at 1x it does not stand out any more. The neighbours on 24 December, in ms:
 
 | Run | Frame 31521 | Frame 31522 | of it waiting for the window thread | Processor time 31521 / 31522 | Frame 31523 |
 |---|---|---|---|---|---|
