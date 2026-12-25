@@ -98,3 +98,5 @@ field-motion.patch
 field-motion-text.patch
 field-motion-both.patch
 host-uploads.patch
+sound-driver.patch
+silent-clock.patch

@@ -172,6 +172,11 @@ saved state after the mission is the same to the last byte. The new build was ma
 * `host-uploads` watches for very slow copies to the graphics card (Linux with NVIDIA). Stage 4 on the card at 4x, 20 captures, gives the same
   pictures without a change, with the change forced after 200 copies, and with the other way from the start. The log of the forced run says "from now
   on uploads go through ordinary memory" and counts 200 copies before and 400 after. The real fault has not been seen here.
+* `sound-driver` and `silent-clock` (both from Battle Gear 3, 1156b53) come after it, for 0.1.2. With a sound driver that SDL cannot use
+  (`SDL_AUDIODRIVER=nosuch`) 0.1.1 stops at once with "Audio target not available"; with the patch the game goes on without sound, 3,000 refreshes in
+  50.00 s. `silent-clock` keeps the speed when a driver but no device is there. That fault hardly shows in this game: from the opening to the
+  title 0.1.1 ran at 60.06 and 60.13 refreshes a second, the new build at 59.98 and 60.01 (`AUDIODEV=nosuchdevice`, on the graphics card).
+  `tools/check_package.py` runs the tests of both and of `field-motion`.
 * The lap, the battle and the main menu on the card are identical to the build before, one capture each.
 
 * `field-lines` (from Battle Gear 3) was added last. The game draws 224 lines per field and moves the whole display up by half a line in
