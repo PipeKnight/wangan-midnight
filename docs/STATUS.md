@@ -277,6 +277,25 @@ A second round on two and four cores at 1x gave averages within 2 % and 1% lows 
 The script draws to SDL's dummy window, so the picture's way to a real window is left out, and with it the mixing of the two fields on the
 card. The card is far faster than a weak PC's, so this says nothing about slow graphics hardware.
 
+### What the picture patches for 0.1.1 cost
+
+`field-motion`, `field-motion-text` and `field-motion-both` together, 0.1.0 against the build of 4d345d1 with `PS2_FIELD_MOTION=2`: the busy
+battle, picture shown through WebGPU, on a computer with other work. The card's own time per picture in ms, each step timed on its own
+(`PS2_GPU_PROFILE`), one run each; drawing the polygons took both builds equally long, so the card ran at the same clock:
+
+| Scale | 0.1.0 | New | Difference | Display step 0.1.0 / new |
+|---|---|---|---|---|
+| 1x | 1.69 | 1.71 | +0.01 (1 %) | 0.007 / 0.022 |
+| 2x | 2.25 | 2.30 | +0.06 (3 %) | 0.019 / 0.075 |
+| 4x | 2.76 | 2.97 | +0.21 (8 %) | 0.091 / 0.321 |
+
+The picture rate does not change measurably: three alternating runs each gave 120 to 141 pictures/s with 0.1.0 and 127 to 131 with the new
+build at 4x. A slow graphics card at 4x may notice the 8 %; none was tried.
+
+How to measure: not in a large window under Xvfb. Copying a 1920x1080 picture to it takes about 190 ms, and the idle card then drops to
+210 MHz; a first attempt gave 19 % at 4x that way. The window has to be tiny (start at 320x240, the smallest size the program takes, and shrink
+it to 64x48 from outside). The final draw to a large window is therefore not in the table.
+
 ### The slow 22nd frame after loading a state (shared backend, open)
 
 On 24 December 2026, with other work on the computer, one frame stood out in every run on 8 cores: 31522, the 22nd after the state is loaded.
@@ -401,7 +420,7 @@ here, not a real console.
 
 ## Not seen or not tested
 
-* The ending movie, missions after the fifth, saved replays.
+* The ending movie, missions after the fourth (the fifth starts, six drives lost), saved replays.
 * Sound by ear, movie sync, frame rate and pacing. The test computer is shared, so run times outside the measurement above prove nothing.
 * A window, Windows or macOS builds, a live controller, analog pressure, wheels.
 * i.LINK Battle mode. The patch answers like a console with no cable. The driver still prints `sce1394SbEui64(): failed -1`.
@@ -424,4 +443,4 @@ Continue with `--from`. The full input route is in [ACCEPTANCE.md](ACCEPTANCE.md
 
 ## Next step
 
-Drive another Time Attack course and the fifth mission. Listen to the recorded battle.
+Measure 3x and 4x on two, four and eight cores. Listen to the recorded battle. Playing through the remaining missions and courses is not planned.
