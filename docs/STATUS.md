@@ -225,6 +225,13 @@ instructions. It took 8 minutes with four compile jobs on a shared server and ne
 power-on with a blank card into the first battle (`tests/prepare.route`) and compiles the 55 vector programs used on the way; the next start
 loaded all 55. The first mission needs at least two more and stage 5 one more, which are compiled during play.
 
+The published AppImage of 0.1.1 went through the same on 25 December 2026: both wrong files refused, a fresh setup, a start with the defaults
+and with all seven choices. It was also set up over a data folder in which 0.1.0 had been set up and had written a card with the won fourth
+mission and a quick save. The setup built the game again in 6 1/2 minutes and removed the former build. Card, quick save and a key file with a
+changed line stayed byte for byte the same; the new version loaded the quick save with F8 and offered the fifth mission as NEW! (16 of 16 captures as
+before). On the graphics card it ran 1,500 frames from power-on to the title without a fault. The files for Windows and macOS were only
+compared with their checksums.
+
 The published AppImage of 0.1.0 did the same through the commands of the RecompLauncher profile: it refused a file that is no disc image,
 built the game, and started it with all seven choices of the profile (display, resolution, controller layout), for 150 frames each with
 the software renderer on a dummy screen. Card and keys lie where the profile says. Setup and starts together took 7 minutes. The
@@ -250,6 +257,31 @@ So the throttle is full at 60 and the brake at about 128 of 255. The setup sprea
 releasing and unplugging the pedals still work. Without the range all 22 pass. No real controller or wheel has been tried.
 
 ## Speed
+
+Version 0.1.1 (program built from 4d345d1), measured on 25 December 2026 on the E-cores of a Core i5-13500 (3.5 GHz) with nothing else running,
+Vulkan on an RTX 4000 SFF Ada, AVX2. The scene is the first battle of stage 4 at about 300 km/h with two rivals and traffic, 899 pictures a run,
+drawing uncapped. The picture goes to a window through WebGPU, as for a player, but the window is only 64x48 (see below for the reason).
+
+| Cores | Scale | Average fps | 5% low fps | 1% low fps | Worst picture | Pictures over 16.7 ms |
+|---|---|---|---|---|---|---|
+| 2 | 1x | 156.5 | 105.3 | 92.4 | 11.95 ms | 0 |
+| 2 | 2x | 142.1 | 87.5 | 76.9 | 15.55 ms | 0 |
+| 2 | 3x | 134.3 | 83.3 | 71.7 | 15.19 ms | 0 |
+| 2 | 4x | 129.6 | 82.4 | 72.6 | 15.24 ms | 0 |
+| 4 | 1x | 224.3 | 199.5 | 193.2 | 5.39 ms | 0 |
+| 4 | 2x | 222.6 | 198.2 | 191.9 | 5.46 ms | 0 |
+| 4 | 3x | 213.0 | 139.5 | 110.4 | 10.12 ms | 0 |
+| 4 | 4x | 209.8 | 130.6 | 108.5 | 10.09 ms | 0 |
+| 8 | 1x | 228.4 | 203.9 | 198.1 | 5.30 ms | 0 |
+| 8 | 2x | 228.0 | 203.9 | 197.7 | 5.30 ms | 0 |
+| 8 | 3x | 226.3 | 201.8 | 195.7 | 5.34 ms | 0 |
+| 8 | 4x | 225.0 | 201.1 | 195.4 | 5.36 ms | 0 |
+
+So two such cores hold 60 pictures/s up to 4x. The card's own time per picture was 1.67 ms at 1x (at 1560 MHz), 1.91 ms at 2x (1856 MHz), 2.30 ms at
+3x and 2.85 ms at 4x (both near 2250 MHz), each step timed on its own; the clocks differ, so these four do not compare exactly. This card is far
+faster than a weak PC's, and one scene is not the whole game.
+
+### Version 0.1.0, without a window
 
 `python3 -B tools/perf.py`, on a quiet computer, times 1,200 frames of the first battle of stage 4 (`--scenes start` adds the start of the first battle): two rivals and
 traffic at about 300 km/h, Vulkan, 1x and 2x, on all allowed cores and on two. It prints average, 1% low and worst frame and
@@ -291,6 +323,9 @@ battle, picture shown through WebGPU, on a computer with other work. The card's 
 
 The picture rate does not change measurably: three alternating runs each gave 120 to 141 pictures/s with 0.1.0 and 127 to 131 with the new
 build at 4x. A slow graphics card at 4x may notice the 8 %; none was tried.
+
+On the quiet computer the build of 0.1.1 was also timed with the motion rule on and off, each twice. At 4x and nearly the same clock
+(2164 to 2250 MHz) that was 2.85 against 2.62 ms both times, +0.23 ms (9 %); at 3x 2.30 against 2.16 ms, +0.14 ms (6 %).
 
 How to measure: not in a large window under Xvfb. Copying a 1920x1080 picture to it takes about 190 ms, and the idle card then drops to
 210 MHz; a first attempt gave 19 % at 4x that way. The window has to be tiny (start at 320x240, the smallest size the program takes, and shrink
@@ -443,4 +478,4 @@ Continue with `--from`. The full input route is in [ACCEPTANCE.md](ACCEPTANCE.md
 
 ## Next step
 
-Measure 3x and 4x on two, four and eight cores. Listen to the recorded battle. Playing through the remaining missions and courses is not planned.
+Listen to the recorded battle. Playing through the remaining missions and courses is not planned.

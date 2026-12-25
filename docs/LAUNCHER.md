@@ -1,7 +1,7 @@
 # RecompLauncher features
 
 [recomplauncher.json](../recomplauncher.json) claims five of the launcher's six features. The last column says what
-`tools/check_profile.py` did with the AppImage of 0.1.1 on Linux on 25 December 2026: it ran the profile's own commands with a real
+`tools/check_profile.py` did with the published AppImage of 0.1.1 on Linux on 25 December 2026: it ran the profile's own commands with a real
 disc image, without the launcher and without a real screen. The launcher itself has not been tried, and the score on its card is unknown.
 
 | Feature | Where in the profile | Evidence |

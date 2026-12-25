@@ -9,12 +9,12 @@
 | Night visibility | Readable in captures. Reference comparison open |
 | Graphics card renderer | C1, Route 11 and Bayshore battles, the lap and the main menu match the software renderer to 0.06% of pixels |
 | Sound | Captured, no gaps or clicks by measurement. Listening open |
-| Window, pacing | Open |
+| Window, pacing | Two slow cores hold 60 pictures/s up to 4x in a busy battle, with a fast graphics card ([figures](STATUS.md#speed)). Pacing on a real screen and slow graphics cards open |
 | Save, reload, card format | Format, save, cold boot, load and overwrite passed. A finished scenario is kept with its record and the car it unlocks. An unfinished one is not |
 | Time Attack | One full C1 lap, 5'06"890, kept in the records after a restart |
 | Mission mode | First four missions won, each kept by the card after a restart. The fifth runs up to its battle |
 | Classic pad, racing triggers, wheels, force feedback | Open (`LGDEV.IRX` suggests a Logitech wheel driver) |
-| Packages for Windows, Linux and macOS | v0.1.1 is the current version. Its Linux AppImage set the game up from the real disc, fresh and over 0.1.0 with its card, quick save and keys, and started it. Windows and macOS: built without game data only, never set up from a disc |
+| Packages for Windows, Linux and macOS | v0.1.1 is published. Its Linux AppImage set the game up from the real disc, fresh and over 0.1.0 with its card, quick save and keys, and started it. Windows and macOS: built without game data only, never set up from a disc |
 | RecompLauncher | The profile claims [five of six features](LAUNCHER.md). Each was tried with the Linux AppImage, without the launcher. Score on its card open |
 
 ## Route (absolute frames, unformatted card)
