@@ -179,6 +179,29 @@ saved state after the mission is the same to the last byte. The new build was ma
   smeared the upper edges of the letters. With `PS2_FIELD_LINES=1`, which the player setup sets, names, digits and signs are complete in
   window pictures of stages 1 and 4. Saved captures hold one field and do not change: stage 5, the second battle of stage 4 and a cold boot
   give 80 of 80 identical ones. `tools/run.py --every 0` saves none, so that a window shows what a player sees.
+* `field-motion` (from Battle Gear 3) and `field-motion-text` (new) follow it for 0.1.1. The game draws a new picture for every field, 60 a
+  second, so mixing two fields showed whatever moved twice: in 0.1.0 the number plate of the RX-7 in stage 1 reads "KK..OO" in a bend. With
+  `PS2_FIELD_MOTION=1`, which the player setup sets, what moves comes from the newest field alone. That alone broke up the lettering, which
+  lies over the moving road all the time: "FC3S" and the name of the road lost half their lines whenever a wall or a sign passed behind them.
+  `field-motion-text` counts for how long each pixel has kept its colour. After 22 fields of its kind (about three quarters of a second) it
+  counts as fixed and stays complete. When something changes after standing still that long, in the pixel or within four lines of it, the
+  newest field alone is shown, so that no old digit is mixed into a new one. It also keeps the last two fields of each kind apart: a field can
+  be missing when the card is not done in time, and in the order of arrival the rule then compared fields with different rows.
+  * The picture reaches the window in two ways: directly from the card (WebGPU, the default, the rule is in the shaders) or through SDL (the
+    rule is in C++). Pictures of stages 1 and 4 were taken both ways at 1920x1080 and 4x, and directly also with every seventh field left out
+    (`PS2_TEST_DROP_FIELDS=7`). In 24 of them cars and plates are there once and sharp and the lettering is complete. In 83 enlarged samples
+    of "STAGE" and "FC3S" some lines are missing only in the first pictures after a state is loaded and where a bright lamp has just come
+    up behind the letters.
+  * The backend's test `ps2fieldmotiontest` covers lettering over a moving picture, a digit that changes after a long time, a parked car that
+    starts to move and missing fields, without game data. It tests the C++ version; the shaders were only checked in the pictures, none of
+    which caught the very field in which a digit changes. Saved captures do not change: 80 of 80 are the same as before.
+  * Measured on 700 successive fields of the two stages: of the label "STAGE", which lies on the road, 77 to 85 % of the pixels that differ
+    between the two kinds of field were shown from one field only without `field-motion-text`, 6 to 7 % with a wait of eight fields and 0.1 %
+    with 22. For the numbers on the dials it was 29 to 39 %, 7 to 9 % and 3 to 5 %.
+  * Limits: digits that change more often than about every three quarters of a second still have half their lines while they run, and new
+    lettering needs that long to become complete over a moving picture. Letters next to something that appears after a long dark stretch can
+    look jagged for a field or two, and enlarged pictures show a few faint specks along moving edges. Nobody has judged it in motion on a
+    screen, and its cost on the graphics card has not been measured.
 
 The references in `tests/references/` hold for both builds. Against the build before
 them the pictures of all runs differ by the 18 pixels above at most.

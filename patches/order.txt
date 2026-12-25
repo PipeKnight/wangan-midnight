@@ -94,4 +94,6 @@ upstream-tile-spans.patch
 upstream-shape-append.patch
 upstream-packed-triplets.patch
 field-lines.patch
+field-motion.patch
+field-motion-text.patch
 host-uploads.patch

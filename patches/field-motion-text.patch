@@ -1,0 +1,425 @@
+diff --git a/runtime/src/gs/field_motion.hpp b/runtime/src/gs/field_motion.hpp
+--- a/runtime/src/gs/field_motion.hpp
++++ b/runtime/src/gs/field_motion.hpp
+@@ -4,6 +4,10 @@
+ // twice. With the setting what moves comes from the newest field alone. A pixel is marked when it differs from the field before the last,
+ // which has the same rows as the newest, or when the last field differs from the one two before it (it was there for one field only). A pixel
+ // moves when it or one of twelve around it is marked: in running digits single pixels often keep their colour while the digit changes.
++// Lettering that lies still over a moving picture would lose half its lines this way, so a pixel that kept its colour for kFieldStill fields of
++// its kind is mixed whatever moves around it (StillCount). Where only one of the two fields has stood still that long, they are mixed as well,
++// unless something changed just now, after standing still for long, in the pixel or around it: then a digit has changed or something that moves
++// has arrived, and the field before may still hold the old picture.
+ // The two outermost lines at the top and at the bottom are always mixed, because a game may leave them black in every second field.
+ // gs.wgsl and blit.wgsl have the same rule for the window that the graphics card draws.
+ #pragma once
+@@ -18,6 +22,9 @@ namespace ps2::gs {
+ 
+ inline constexpr int kFieldMotion = 12;  // steps of 255 a colour may change without counting as moved (gs.wgsl has the same number)
+ 
++inline constexpr int kFieldStill = 22;   // fields of one kind, 44 in all, for which a pixel must keep its colour to count as fixed (gs.wgsl, blit.wgsl).
++// Fewer, and a dark road or sky that stands still for a moment passes for lettering; with 30 a clock that counts seconds would never be fixed.
++
+ inline bool field_motion() {
+     static const char *value = std::getenv("PS2_FIELD_MOTION");
+     static const bool on = value && std::strcmp(value, "1") == 0;
+@@ -27,10 +34,38 @@ inline bool field_motion() {
+ // Where the marks are looked for, in lines of the picture
+ inline constexpr int kAround[13][2] = {{0, 0}, {-2, 0}, {2, 0}, {0, -2}, {0, 2}, {-4, 0}, {4, 0}, {0, -4}, {0, 4}, {-4, -4}, {4, -4}, {-4, 4}, {4, 4}};
+ 
++// For how many fields of its kind each pixel has kept its colour, up to 31. kFresh: it changed in the newest one, after standing still for long.
++struct StillCount {
++    static constexpr std::uint8_t kFresh = 32;
++    std::vector<std::uint8_t> kind[2];  // of the last field of each kind
++    int newest = 0;                     // the kind of the newest field
++
++    void clear() { kind[0].clear(), kind[1].clear(); }
++    void add(const std::uint32_t *now, const std::uint32_t *before, std::size_t count, bool low) {
++        newest = low;
++        kind[0].resize(count), kind[1].resize(count);
++        std::uint8_t *n = kind[newest].data();
++        for (std::size_t i = 0; i < count; ++i) {
++            const auto differs = [&](int shift) {
++                const int d = static_cast<int>(now[i] >> shift & 255) - static_cast<int>(before[i] >> shift & 255);
++                return (d > kFieldMotion) | (d < -kFieldMotion);
++            };
++            const std::uint8_t was = n[i] & 31;
++            n[i] = differs(0) | differs(8) | differs(16) ? (was >= kFieldStill ? kFresh : 0) : (was < 31 ? was + 1 : 31);
++        }
++    }
++    bool fixed(std::size_t i) const {
++        const std::uint8_t a = kind[newest][i], b = kind[!newest][i];
++        const bool still = (a & 31) >= kFieldStill, last_still = (b & 31) >= kFieldStill;
++        return (still && b != kFresh) || (last_still && a != kFresh);
++    }
++};
++
+ // now, last, before and oldest: the four newest fields, a line is `step` rows high. Plain loops, so that compilers use vector instructions.
+-inline void mix_still(std::uint32_t *to, const std::uint32_t *now, const std::uint32_t *last, const std::uint32_t *before, const std::uint32_t *oldest, std::size_t width, std::size_t height, std::size_t step) {
++inline void mix_still(std::uint32_t *to, const std::uint32_t *now, const std::uint32_t *last, const std::uint32_t *before, const std::uint32_t *oldest, std::size_t width, std::size_t height, std::size_t step, StillCount *still = nullptr, bool low = false) {
++    if (still) still->add(now, before, width * height, low);
+     constexpr std::size_t kBlock = 64;
+-    static thread_local std::vector<std::uint8_t> marks, moves;
++    static thread_local std::vector<std::uint8_t> marks, moves, fresh;
+     const std::size_t count = width * height;
+     marks.resize(count);
+     std::uint8_t a[4 * kBlock], b[4 * kBlock], c[4 * kBlock], d[4 * kBlock], differ[4 * kBlock];
+@@ -47,6 +82,7 @@ inline void mix_still(std::uint32_t *to, const std::uint32_t *now, const std::ui
+     }
+     for (std::size_t y = 0; y < height; ++y) {
+         moves.assign(width, 0);
++        fresh.assign(width, 0);
+         if (y >= 2 * step && y + 2 * step < height)
+             for (const auto &around : kAround) {
+                 const std::ptrdiff_t dx = around[0] * static_cast<std::ptrdiff_t>(step), row = static_cast<std::ptrdiff_t>(y) + around[1] * static_cast<std::ptrdiff_t>(step);
+@@ -55,14 +91,50 @@ inline void mix_still(std::uint32_t *to, const std::uint32_t *now, const std::ui
+                 const std::uint8_t *from = marks.data() + row * w;
+                 std::uint8_t *into = moves.data();
+                 for (std::ptrdiff_t x = first; x < end; ++x) into[x] |= from[x + dx];
++                if (!still) continue;
++                const std::uint8_t *counts = still->kind[still->newest].data() + row * w;
++                std::uint8_t *changed = fresh.data();
++                for (std::ptrdiff_t x = first; x < end; ++x) changed[x] |= counts[x + dx] & StillCount::kFresh;
+             }
+         const std::uint32_t *p = now + y * width, *q = last + y * width;
+         std::uint32_t *out = to + y * width;
+         for (std::size_t x = 0; x < width; ++x) {
+             const std::uint32_t both = (p[x] & q[x]) + (((p[x] ^ q[x]) & 0xFEFEFEFEu) >> 1);
+-            out[x] = moves[x] ? p[x] : both;
++            out[x] = moves[x] && (!still || fresh[x] || !still->fixed(y * width + x)) ? p[x] : both;
+         }
+     }
+ }
+ 
++// The last two fields of each kind. A field can be missing (the graphics card was not done with it, or the picture was skipped), and then the
++// order of the fields says nothing about their kind: kept by their kind, each one is still compared with one that has the same rows.
++class FieldMixer {
++    std::vector<std::uint32_t> past[2][2], now;  // the newest first
++    std::uint32_t shown = 0, seen[2] = {};
++    StillCount still;
++
++public:
++    static constexpr std::uint32_t kTooOld = 4;  // fields; a kind that has not come for longer is no longer mixed in
++
++    void clear() {
++        for (auto &kind : past) kind[0].clear(), kind[1].clear();
++        still.clear();
++    }
++    void mix(std::vector<std::uint32_t> &picture, std::size_t width, std::size_t step, bool low) {
++        ++shown;
++        for (int k = 0; k < 2; ++k)
++            if (past[k][0].size() != picture.size() || shown - seen[k] > kTooOld) past[k][0].clear(), past[k][1].clear(), still.clear();
++        auto &mine = past[low], &other = past[!low];
++        const std::size_t size = picture.size();
++        now = picture;
++        if (size && mine[0].size() == size && other[0].size() == size && other[1].size() == size) {
++            mix_still(picture.data(), now.data(), other[0].data(), mine[0].data(), other[1].data(), width, size / width, step, &still, low);
++        } else if (const auto &last = other[0].size() == size ? other[0] : mine[0]; last.size() == size) {
++            for (std::size_t i = 0; i < size; ++i) picture[i] = (now[i] & last[i]) + (((now[i] ^ last[i]) & 0xFEFEFEFEu) >> 1);
++        }
++        now.swap(mine[1]);  // the older one makes room
++        mine[1].swap(mine[0]);
++        seen[low] = shown;
++    }
++};
++
+ } // namespace ps2::gs
+diff --git a/runtime/src/gs/gs.cpp b/runtime/src/gs/gs.cpp
+--- a/runtime/src/gs/gs.cpp
++++ b/runtime/src/gs/gs.cpp
+@@ -1978,28 +1978,13 @@ bool copy_frame(const DisplayRegs &r, std::vector<std::uint32_t> &rgba, std::uin
+         std::memmove(rgba.data() + down, rgba.data(), (rgba.size() - down) * 4);
+     static const bool weave_off = std::getenv("PS2_NO_DEINTERLACE") != nullptr;
+     const bool blend = (r.smode2 & 3u) == 3u && !weave_off && ps2::video_options() != ps2::kClearMotion;
+-    // PS2_FIELD_MOTION: the three fields before this one, newest first. It needs fields that alternate between the two kinds.
+-    static std::vector<std::uint32_t> past[3];
+-    static bool past_low[3];
++    static FieldMixer mixer;  // PS2_FIELD_MOTION
+     if (field_motion() && blend && !paired) {
+-        const bool usable = past[0].size() == rgba.size() && past[1].size() == rgba.size() && past[2].size() == rgba.size() &&
+-                            past_low[1] == low_field && past_low[2] == past_low[0];
+-        const bool pair = past[0].size() == rgba.size();
+-        static std::vector<std::uint32_t> now;
+-        now = rgba;
+-        if (usable) {
+-            mix_still(rgba.data(), now.data(), past[0].data(), past[1].data(), past[2].data(), width, rgba.size() / width, half_line);
+-        } else if (pair) {
+-            for (std::size_t i = 0; i < rgba.size(); ++i) rgba[i] = (now[i] & past[0][i]) + (((now[i] ^ past[0][i]) & 0xFEFEFEFEu) >> 1);
+-        }
+-        now.swap(past[2]);  // the oldest makes room, then the others move back
+-        past[2].swap(past[1]);
+-        past[1].swap(past[0]);
+-        past_low[2] = past_low[1], past_low[1] = past_low[0], past_low[0] = low_field;
++        mixer.mix(rgba, width, half_line, low_field);
+         previous.clear();
+         return true;
+     }
+-    for (auto &field : past) field.clear();
++    mixer.clear();
+     const bool same_size = previous.size() == rgba.size();
+     // Compact frames hold one row per pair in the first half. Expand backwards
+     // so the output cannot overwrite any unread rows. Keep raw history for weaving.
+diff --git a/runtime/src/gs/gpu/gs.wgsl b/runtime/src/gs/gpu/gs.wgsl
+--- a/runtime/src/gs/gpu/gs.wgsl
++++ b/runtime/src/gs/gpu/gs.wgsl
+@@ -525,16 +525,19 @@ fn load_clut(@builtin(local_invocation_index) k: u32, @builtin(workgroup_id) wid
+ }
+ 
+ // PS2_FIELD_MOTION, the rule of field_motion.hpp: the marks for the pixel c of the newest field, kept in its fourth byte for blit.wgsl. Four
+-// fields lie in turn behind the copy of the memory, which is as long as two. Bit 24: this pixel differs from the field two before; bit 25:
+-// around here the last field is marked with bit 24. A mark is a bit that is off, since the fourth byte is 0xFF without the setting.
++// fields lie behind the copy of the memory, which is as long as two: two of each kind (FieldKind in gpu.cpp). Bit 24: this pixel differs from the field two before; bit 25:
++// around here the last field is marked with bit 24; bits 26 to 30: for how many fields of its kind it has kept its colour; bit 31: it changed
++// just now, after 22 or more of them (kFieldStill). A mark is a bit that is off, since the fourth byte is 0xFF without the setting.
+ fn motion_marks(c: u32, x: u32, y: u32, w: u32, h: u32) -> u32 {
+     let field = (SCALE * SCALE) << 19u;
+     let slot = prm(8u) / field - 2u;
+-    let before = scratch[(2u + ((slot + 2u) & 3u)) * field + y * w + x];
++    let before = scratch[(2u + (slot ^ 1u)) * field + y * w + x];
+     let a = vec3<i32>(vec3<u32>(c, c >> 8u, c >> 16u) & vec3<u32>(255u));
+     let b = vec3<i32>(vec3<u32>(before, before >> 8u, before >> 16u) & vec3<u32>(255u));
+-    var marks = select(0u, 0x1000000u, any(abs(a - b) > vec3<i32>(12)));
+-    let last = (2u + ((slot + 3u) & 3u)) * field;
++    let was = 31u - ((before >> 26u) & 31u);
++    var marks = min(was + 1u, 31u) << 26u;
++    if (any(abs(a - b) > vec3<i32>(12))) { marks = 0x1000000u | select(0u, 0x80000000u, was >= 22u); }
++    let last = (2u + ((slot ^ 2u) & 2u) + ((prm(7u) >> 2u) & 1u)) * field;
+     var around = array<vec2<i32>, 13>(vec2<i32>(0, 0), vec2<i32>(-2, 0), vec2<i32>(2, 0), vec2<i32>(0, -2), vec2<i32>(0, 2), vec2<i32>(-4, 0),
+         vec2<i32>(4, 0), vec2<i32>(0, -4), vec2<i32>(0, 4), vec2<i32>(-4, -4), vec2<i32>(4, -4), vec2<i32>(-4, 4), vec2<i32>(4, 4));
+     for (var i = 0; i < 13; i = i + 1) {
+diff --git a/runtime/src/gs/gpu/blit.wgsl b/runtime/src/gs/gpu/blit.wgsl
+--- a/runtime/src/gs/gpu/blit.wgsl
++++ b/runtime/src/gs/gpu/blit.wgsl
+@@ -73,6 +73,12 @@ fn find_motion(uv: vec2<f32>) {
+     let at = clamp(vec2<i32>(floor(uv * vec2<f32>(size))), vec2<i32>(0), size - 1);
+     if (at.y < 2 * scale || at.y >= size.y - 2 * scale) { return; }
+     let lower = i32((blit.blend >> 8u) & 255u);
++    // Lettering that has stood still for long is always mixed, whatever moves around it (StillCount::fixed): the count of the marks is stored inverted, so 22 or more are 9 or less
++    let now = pixels[blit.current + u32(at.y - lower) * blit.width + u32(at.x)];
++    let last = pixels[blit.previous + u32(at.y - i32((blit.blend >> 16u) & 255u)) * blit.width + u32(at.x)];
++    let still = ((now >> 26u) & 31u) <= 9u;
++    let last_still = ((last >> 26u) & 31u) <= 9u;
++    let fixed_here = (still && (last & 0x80000000u) != 0u) || last_still;
+     var around = array<vec2<i32>, 13>(vec2<i32>(0, 0), vec2<i32>(-2, 0), vec2<i32>(2, 0), vec2<i32>(0, -2), vec2<i32>(0, 2), vec2<i32>(-4, 0),
+         vec2<i32>(4, 0), vec2<i32>(0, -4), vec2<i32>(0, 4), vec2<i32>(-4, -4), vec2<i32>(4, -4), vec2<i32>(-4, 4), vec2<i32>(4, 4));
+     for (var i = 0; i < 13; i = i + 1) {
+@@ -80,8 +86,13 @@ fn find_motion(uv: vec2<f32>) {
+         if (p.x < 0 || p.x >= size.x || p.y < 0 || p.y >= size.y) { continue; }
+         // bit 24 is off: marked in the newest field; bit 25, in the middle only: marked around here in the field before it
+         let word = pixels[blit.current + u32(p.y) * blit.width + u32(p.x)];
+-        if ((word & select(0x1000000u, 0x3000000u, i == 0)) != select(0x1000000u, 0x3000000u, i == 0)) { moves = true; return; }
++        if ((word & select(0x1000000u, 0x3000000u, i == 0)) != select(0x1000000u, 0x3000000u, i == 0)) {
++            moves = true;
++            if (!fixed_here) { return; }
++        }
++        if ((word & 0x80000000u) == 0u) { moves = true; return; }  // changed just now, after standing still for long
+     }
++    if (fixed_here) { moves = false; }
+ }
+ 
+ fn scene(uv: vec2<f32>) -> vec3<f32> {
+diff --git a/tests/field_motion.cpp b/tests/field_motion.cpp
+--- a/tests/field_motion.cpp
++++ b/tests/field_motion.cpp
+@@ -44,6 +44,88 @@ int main() {
+         ps2::gs::mix_still(in_place.data(), in_place.data(), last.data(), before.data(), oldest.data(), width, height, step);
+         if (in_place != out) ++failed, std::printf("FAIL in place, step %zu\n", step);
+     }
++    // Lettering that stands still while the picture around it moves: one row of it in the even fields, the next one in the odd fields
++    {
++        const std::size_t width = 40, height = 20, text = 10 * width + 20;
++        std::vector<std::uint32_t> field[4], out(width * height);
++        ps2::gs::StillCount still;
++        const auto show = [&](int t, bool arrives) {
++            field[3].swap(field[2]), field[2].swap(field[1]), field[1].swap(field[0]);
++            field[0].assign(width * height, 0xFF000000u + static_cast<std::uint32_t>(t) * 0x050D11u);
++            field[0][text] = t & 1 ? kOdd : kEven;                      // still in both kinds
++            if (t & 1) field[0][text + width] = kOdd;                  // still in the odd fields only
++            field[0][text + 5] = arrives ? kNew : 0xFF000000u;         // a flat colour, until something arrives
++            if (t >= 3) ps2::gs::mix_still(out.data(), field[0].data(), field[1].data(), field[2].data(), field[3].data(), width, height, 1, &still, t & 1);
++        };
++        const auto expect = [&](const char *what, std::size_t i, std::uint32_t want) {
++            if (out[i] != want) ++failed, std::printf("FAIL %s: %08x instead of %08x\n", what, out[i], want);
++        };
++        const auto mean = [](std::uint32_t a, std::uint32_t b) { return (a & b) + (((a ^ b) & 0xFEFEFEFEu) >> 1); };
++        for (int t = 0; t < 10; ++t) show(t, false);
++        expect("lettering, too early", text, kOdd);
++        for (int t = 10; t < 60; ++t) show(t, false);
++        expect("lettering", text, kMixed);
++        expect("lettering in one kind of field", text + width, mean(kOdd, field[1][text + width]));
++        expect("around it", text + 2, field[0][text + 2]);
++        show(60, true);
++        expect("lettering in the other field", text + width, mean(field[0][text + width], kOdd));
++        expect("arrives", text + 5, kNew);
++        show(61, false);
++        expect("gone at once", text + 5, 0xFF000000u);
++    }
++    // Two pictures, each with other rows in the even and the odd fields, change after standing still for long: a digit (one jump) and a parked
++    // car that starts to move (a step to the right every other field, then in every field). No pixel may ever hold anything of an older picture.
++    for (const bool car : {false, true}) {
++        const std::size_t width = 60, height = 24;
++        std::vector<std::uint32_t> field[4], out(width * height);
++        ps2::gs::StillCount still;
++        const auto picture = [&](int t, int place, std::size_t x, std::size_t y) {  // the shape is 12 wide and 10 high, with a stripe in it
++            const int u = static_cast<int>(x) - 15 - place, v = static_cast<int>(y) - 7;
++            const bool in = u >= 0 && u < 12 && v >= 0 && v < 10 && !(u >= 3 && u < 8 && ((v + (t & 1)) / 2) % 2 == (car ? 0 : place & 1));
++            return in ? 0xFFE0E0E0u : (t & 1) && v == 10 ? 0xFF000000u : 0xFF303030u;
++        };
++        const auto place = [&](int t) { return t < 60 ? 0 : !car ? 1 : t < 68 ? (t - 60) / 2 + 1 : t - 63; };
++        int old = 0;
++        for (int t = 0; t < 80; ++t) {
++            field[3].swap(field[2]), field[2].swap(field[1]), field[1].swap(field[0]);
++            field[0].resize(width * height);
++            for (std::size_t y = 0; y < height; ++y)
++                for (std::size_t x = 0; x < width; ++x) field[0][y * width + x] = picture(t, place(t), x, y);
++            if (t < 3) continue;
++            ps2::gs::mix_still(out.data(), field[0].data(), field[1].data(), field[2].data(), field[3].data(), width, height, 1, &still, t & 1);
++            if (t < 60) continue;
++            for (std::size_t y = 2; y + 2 < height; ++y)
++                for (std::size_t x = 0; x < width; ++x) {
++                    const std::uint32_t now = field[0][y * width + x], other = picture(t + 1, place(t), x, y);  // the same moment in the other kind of rows
++                    const std::uint32_t got = out[y * width + x], both = (now & other) + (((now ^ other) & 0xFEFEFEFEu) >> 1);
++                    old += got != now && got != both;
++                }
++        }
++        if (old) ++failed, std::printf("FAIL %s: %d pixels hold an older picture\n", car ? "a parked car starts to move" : "a digit changes", old);
++    }
++    // Fields that go missing: lettering that is only in the odd fields' rows stays, and nothing moving is mixed.
++    {
++        const std::size_t width = 40, height = 20, text = 10 * width + 20;
++        ps2::gs::FieldMixer mixer;
++        int wrong = 0;
++        for (int t = 0; t < 200; ++t) {
++            std::vector<std::uint32_t> picture(width * height, 0xFF000000u + static_cast<std::uint32_t>(t % 7) * 0x202020u);
++            picture[text] = t & 1 ? kOdd : kEven;
++            const std::uint32_t around = picture[text + 2];
++            if (t >= 60 && (t % 7 == 3 || t % 31 < 2)) continue;  // one, or two in a row
++            mixer.mix(picture, width, 1, t & 1);
++            if (t > 60) wrong += picture[text] != kMixed || picture[text + 2] != around;
++        }
++        if (wrong) ++failed, std::printf("FAIL missing fields: %d pictures are wrong\n", wrong);
++        // Only one kind is left: it is mixed with itself, never with an old field of the other kind.
++        std::vector<std::uint32_t> picture;
++        for (int t = 0; t < 12; ++t) picture.assign(width * height, kNew), mixer.mix(picture, width, 1, true);
++        if (picture[text] != kNew) ++failed, std::printf("FAIL one kind only: %08x\n", picture[text]);
++        // Another size starts anew.
++        picture.assign(width * 4, kEven);
++        mixer.mix(picture, width, 1, false);
++        if (picture[0] != kEven) ++failed, std::printf("FAIL another size: %08x\n", picture[0]);
++    }
+     std::printf(failed ? "%d checks failed\n" : "field motion: all checks passed\n", failed);
+     return failed != 0;
+ }
+diff --git a/runtime/src/gs/gpu/gpu.cpp b/runtime/src/gs/gpu/gpu.cpp
+--- a/runtime/src/gs/gpu/gpu.cpp
++++ b/runtime/src/gs/gpu/gpu.cpp
+@@ -138,16 +138,38 @@ std::uint32_t fields_held(std::uint32_t scale) {
+ }
+ std::uint64_t scratch_bytes(std::uint32_t scale) { return static_cast<std::uint64_t>(kMemorySize) * scale * scale * (1 + fields_held(scale) / 2); }
+ bool g_low_field[4] = {};  // DisplaySource::low_field of the pictures in the scratch buffer
+-std::uint32_t g_fields_known = 0;  // pictures of the same size in it, one after the other
+-bool g_marked = false;  // the newest of them has the marks of PS2_FIELD_MOTION (gs.wgsl)
+-std::uint32_t field_slot(std::uint32_t field) { return field & (fields_held(g_scale) - 1); }
+-std::uint32_t field_base(std::uint32_t field) { return g_copy_words + field_slot(field) * g_field_words; }
++// Room for four: two of each kind, since fields can be missing (FieldMixer in field_motion.hpp does the same). Room for two: they take turns.
++struct FieldKind { std::uint32_t newest = 0, known = 0, seen = 0; };  // the place of the last one, how many of the same size, g_field at the last one
++FieldKind g_kind[2];
++std::uint32_t g_now_slot = 0, g_last_slot = 0;
++bool g_marked = false;  // the newest one has the marks of PS2_FIELD_MOTION (gs.wgsl)
++bool g_motion = false;  // so has the one before it
++std::uint32_t slot_base(std::uint32_t slot) { return g_copy_words + slot * g_field_words; }
++void next_field(bool low, bool same_size, bool fits) {
++    if (!same_size) g_kind[0] = g_kind[1] = {};
++    g_marked = g_motion = false;
++    if (fields_held(g_scale) == 4) {
++        for (FieldKind &kind : g_kind)
++            if (g_field - kind.seen > FieldMixer::kTooOld) kind.known = 0;
++        FieldKind &mine = g_kind[low];
++        const FieldKind &other = g_kind[!low];
++        g_last_slot = other.known ? (low ? 0u : 2u) + other.newest : (low ? 2u : 0u) + mine.newest;
++        mine.newest ^= 1u;
++        g_now_slot = (low ? 2u : 0u) + mine.newest;
++        g_marked = fits && mine.known && other.known;
++        g_motion = g_marked && other.known >= 2;
++        ++mine.known;
++        mine.seen = g_field;
++    } else {
++        g_now_slot = g_field & 1u;
++        g_last_slot = g_now_slot ^ 1u;
++    }
++    g_low_field[g_now_slot] = low;
++}
+ // Blit::blend of blit.wgsl for the picture g_field: half a field line is one line of the full picture, g_scale rows
+ std::uint32_t blend_word(bool mix) {
+-    const bool low = g_low_field[field_slot(g_field)], last_low = g_low_field[field_slot(g_field - 1)];
+-    // The rule compares fields of the same kind, so it needs four that alternate.
+-    const bool motion = mix && g_marked && g_fields_known >= 3 && low == g_low_field[field_slot(g_field - 2)] && last_low == g_low_field[field_slot(g_field - 3)];
+-    return (mix ? 1u : 0u) | (motion ? 2u | g_scale << 24 : 0u) | (low ? g_scale << 8 : 0u) | (last_low ? g_scale << 16 : 0u);
++    const bool low = g_low_field[g_now_slot], last_low = g_low_field[g_last_slot];
++    return (mix ? 1u : 0u) | (mix && g_motion ? 2u | g_scale << 24 : 0u) | (low ? g_scale << 8 : 0u) | (last_low ? g_scale << 16 : 0u);
+ }
+ 
+ #ifdef _WIN32
+@@ -6571,7 +6593,7 @@ void push_display(const DisplaySource &src, std::uint32_t scratch_at, std::uint3
+ 
+ std::uint32_t display_params(const DisplaySource &src, std::uint32_t scratch_at, bool marks = false) {
+     const DisplayOverlay &o = src.overlay;
+-    return push_params({src.fbp, src.fbw, src.psm, src.dbx, src.dby, src.width, src.height, (src.halved ? 1u : 0u) | (marks ? 2u : 0u), scratch_at,
++    return push_params({src.fbp, src.fbw, src.psm, src.dbx, src.dby, src.width, src.height, (src.halved ? 1u : 0u) | (marks ? 2u : 0u) | (marks && (g_last_slot & 1u) ? 4u : 0u), scratch_at,
+                         o.active ? 1u : 0u, o.fbp, o.fbw, o.psm, o.dbx, o.dby, static_cast<std::uint32_t>(o.x), static_cast<std::uint32_t>(o.y), o.width, o.height});
+ }
+ 
+@@ -6746,8 +6768,8 @@ void set_scale(std::uint32_t new_scale) {
+         write_state(base_vram, 1, {});
+     }
+     if (g_last_src.width > 0 && g_last_src.height > 0 && g_blit_params) {
+-        const std::uint32_t current = field_base(g_field), previous = field_base(g_field - 1);
+-        g_low_field[field_slot(g_field)] = g_last_src.low_field;
++        next_field(g_last_src.low_field, false, false);
++        const std::uint32_t current = slot_base(g_now_slot), previous = slot_base(g_last_slot);
+         const std::uint32_t param = display_params(g_last_src, current);
+         push_display(g_last_src, current, param);
+         const float sw = static_cast<float>(g_surface_width), sh = static_cast<float>(g_surface_height);
+@@ -6757,7 +6779,6 @@ void set_scale(std::uint32_t new_scale) {
+         wgpuQueueWriteBuffer(g_queue, g_blit_params, 0, blit, sizeof blit);
+         ++g_field;
+         g_have_previous = true;
+-        g_fields_known = 1;
+         submit();
+         if (!on_device) wait_idle();
+     }
+@@ -6800,6 +6821,10 @@ void picture_key(const DisplaySource &src, std::uint32_t (&key)[29]) {
+ 
+ bool present(const DisplaySource &src) {
+     if (!g_surface) return false;
++    // PS2_TEST_DROP_FIELDS=<n>: leave out every n-th picture, as when the card is not done in time (a test of PS2_FIELD_MOTION)
++    static const int drop = std::atoi(os::env("PS2_TEST_DROP_FIELDS").c_str());
++    static int drop_count = 0;
++    if (drop > 1 && ++drop_count % drop == 0) return true;
+     g_last_src = src;
+     apply_pending_scale();
+     static PresentLog log;
+@@ -6843,13 +6868,12 @@ bool present(const DisplaySource &src) {
+         ++g_same.shown;
+     }
+     log.skipped(false);
+-    const std::uint32_t current = field_base(g_field), previous = field_base(g_field - 1);
+     static const bool weave_off = std::getenv("PS2_NO_DEINTERLACE") != nullptr;
+     const auto look = ps2::video_options();
+     const bool blend = look != ps2::kClearMotion && src.halved && g_have_previous && g_last_width == src.width && g_last_height == src.height && !weave_off;
+-    g_low_field[field_slot(g_field)] = src.low_field;
+-    if (!g_have_previous || g_last_width != src.width || g_last_height != src.height) g_fields_known = 0;
+-    g_marked = fields_held(g_scale) == 4 && g_fields_known >= 2 && static_cast<std::uint64_t>(src.width) * src.height * g_scale * g_scale <= g_field_words;
++    next_field(src.low_field, g_have_previous && g_last_width == src.width && g_last_height == src.height,
++               static_cast<std::uint64_t>(src.width) * src.height * g_scale * g_scale <= g_field_words);
++    const std::uint32_t current = slot_base(g_now_slot), previous = slot_base(g_last_slot);
+     const std::uint32_t param = display_params(src, current, g_marked);
+     push_display(src, current, param);
+     const float sw = static_cast<float>(g_surface_width), sh = static_cast<float>(g_surface_height);
+@@ -6860,7 +6884,6 @@ bool present(const DisplaySource &src) {
+     std::memcpy(post::g_blit, blit, sizeof blit);  // written by the next submit (its job with the submit thread), before the frame's other writes
+     post::g_blit_pending = true;
+     ++g_field;
+-    ++g_fields_known;
+     g_have_previous = true;
+     g_last_width = src.width;
+     g_last_height = src.height;
