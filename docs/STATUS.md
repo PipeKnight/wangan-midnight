@@ -506,6 +506,12 @@ reached. I have not confirmed what either value means.
 AC Scenario Records (13'58"466, 23:45, FC3S) and shows CHARACTER'S CAR as a seventh entry in the car selection, with Akio's S30 Z in it.
 With a card from before the win and the same buttons the list ends after six. So the card keeps finished runs only, as in an arcade.
 
+**Writing the card in parts** (for 0.1.4; the changed [card patch](../patches/ps2-native-recomp-z-card-write.patch) of my WRC: Rally Evolved port, fb5f1d4). After a save the
+runner copied the whole card for its writer in one frame, which could cost a small hitch on a weak computer. Now it copies 32 parts over quiet frames. I replayed the save
+after the fourth mission with the published 0.1.3 and with the new build: 48 of 48 captures and the two card files are the same. From power-on with the card of the new
+build, 16 of 16 captures match the earlier run that led into the fifth mission. Rally Evolved's test of the card writer (interrupted copies, a blocked writer, a retry, a
+save at the end of the program) passes here too. I did not measure the hitch itself.
+
 ## Sound of the winning battle
 
 85.0 s at 48 kHz, software renderer. No jump between two samples above 20,000 (largest 10,468). 1,005 samples sit at
