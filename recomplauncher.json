@@ -16,7 +16,8 @@
   },
   "start": {
     "program": ["WanganMidnight-Windows-x64.exe", "WanganMidnight-Linux-x64.AppImage", "AppRun", "WanganMidnight.app"],
-    "args": ["--direct", "--disc", "{input:game}", "--data-dir", "{data}", "--setup-dir", "{data}/cache/setup"]
+    "args": ["--direct", "--disc", "{input:game}", "--data-dir", "{data}", "--setup-dir", "{data}/cache/setup"],
+    "opens": "game"
   },
   "settings": [
     {

@@ -17,7 +17,7 @@ Everything was tested with programs that press the buttons, on Linux and without
 | --- | --- |
 | Seen working | The story of the first scenario, every stage won and the staff roll seen to its end, the first four missions, a full Time Attack lap of the C1, saving and loading on a memory card |
 | Not tested by hand | Screen, sound and films, real controllers and wheels |
-| Not tested with a disc | A real Windows PC and a Mac. There the packages were only built, and tested with a made-up program |
+| Not tested with a disc | A real Windows PC and a Mac. A whole Windows setup and the first pictures ran under Wine on Linux; the Mac package was only built, and tested with a made-up program |
 | Not seen | The ending movie, later missions, saved replays, other Time Attack courses |
 | Does not work | i.LINK battles between two consoles |
 

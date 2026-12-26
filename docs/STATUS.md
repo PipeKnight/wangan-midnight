@@ -320,6 +320,16 @@ the graphics card step to the setup: a small watcher on Linux and macOS, a job o
 it started is gone; it passes on Linux. Complete setups on Linux run with it as before; no real Windows PC or Mac has tried it. A launcher that ends only
 the Windows EXE still leaves the setup below it running.
 
+**Started by RecompLauncher on Windows** (for 0.1.4). RecompLauncher does not hide the console of a game it starts, and the EXE is a console program, so an empty console window
+stood beside the game for as long as it ran. With `--direct` and a console that nobody else uses, the EXE now lets go of it and passes messages and exit code on. The setup, a
+double-click and a start from a terminal keep their console. Checked on Windows 11 with made-up programs in place of the launcher, Python and the game: the old EXE shows the
+window the whole time, the new one for about 0.1 seconds.
+
+The new EXE also did the first whole Windows setup with the real disc, under Wine on Linux on 26 December 2026: 72 units and 55 vector programs in 665 seconds, with the build
+tools already in place. It then ran the game for 1,500 frames with the software renderer; I looked at the pictures, from the Genki logo to the memory card question. On Linux the
+package's start command with the profile's arguments ran 3,000 frames in a window on an RTX 4000 SFF. In 468 looks at the list of windows there was only the game's. Not tested:
+RecompLauncher itself, the game on a real Windows PC, and the start on a Mac.
+
 ## Pedal pressure
 
 The game reads how hard Cross and Square are pressed. Each run held one pressure from the same moment: Cross for 88 frames in the first
