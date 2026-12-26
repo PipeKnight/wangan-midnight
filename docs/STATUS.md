@@ -256,6 +256,20 @@ the software renderer on a dummy screen. Card and keys lie where the profile say
 tarball holds the same files and starts the finished build. On that build the end of the final battle gives 10 of 10 captures identical to
 the earlier runs, and the start of stage 5 matches 14 of 14 references. The files for Windows and macOS were only compared with their checksums.
 
+**Black window at the first start.** The graphics driver has to compile the game's shaders once, for each of the four resolutions of the F1 menu. In 0.1.1
+that happens behind a black window at the first start. From 0.1.2 the setup does it at its end (from Kaido Battle 2, e166743): it runs two pictures
+without a window, and the driver keeps the shaders. RTX 4000 SFF on Linux, 26 December 2026, a shared server with a load of 39 to 52, every row with an
+empty shader cache at its beginning:
+
+| First start | First picture after | Compiling, for each resolution |
+| --- | --- | --- |
+| Without the step | 36.3, 31.3 and 41.0 s | 4.7 to 7.4 s |
+| After the step, which took 20.8, 17.4 and 24.7 s | 9.8 and 9.3 s | 0.03 to 0.06 s |
+
+"First picture" is the first one that is not black, the Genki logo. Without a usable card the setup says so and still finishes, which a full setup with the
+card hidden showed. Seen only on Linux with an NVIDIA card; whether other drivers and Windows keep the shaders is not tested. The wait comes back when
+the driver is updated or its cache is emptied.
+
 ## Pedal pressure
 
 The game reads how hard Cross and Square are pressed. Each run held one pressure from the same moment: Cross for 88 frames in the first

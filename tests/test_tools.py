@@ -1,4 +1,5 @@
 """Checks of the disc reader and the player's options with made-up images. No game data."""
+import contextlib
 import io
 import json
 import os
@@ -14,6 +15,7 @@ import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
+import desktop
 import disc
 
 
@@ -128,6 +130,13 @@ class Player(unittest.TestCase):
             with self.subTest(name):
                 result = subprocess.run([sys.executable, "-I", "-B", ROOT / name, "--help"], capture_output=True, text=True)
                 self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_a_card_that_cannot_be_prepared_does_not_stop_the_setup(self):
+        with tempfile.TemporaryDirectory() as temp:
+            for command in ([str(Path(temp) / "missing")], [sys.executable, "-c", "raise SystemExit(3)"], [sys.executable, "-c", "print('no card')"]):
+                with contextlib.redirect_stdout(io.StringIO()) as out:
+                    desktop.warm_card(Path(temp), command, "clang++")
+                self.assertIn("was not prepared", out.getvalue())
 
     def test_the_package_takes_what_patches_add(self):
         import package
