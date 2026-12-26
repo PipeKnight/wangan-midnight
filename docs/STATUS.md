@@ -467,6 +467,31 @@ it stays within the budget. In the busy battle at 1x it does not stand out any m
 The figures come from the columns `wall_ms`, `cpu_ms`, `wait_window_ms` and `shapes` of `PS2_FRAME_LOG`, which
 `tools/perf.py` leaves in `local/perf/*/frames.txt`.
 
+### What the graphics card spends its time on
+
+Measured on 26 December 2026 with 0.1.4-dev on an RTX 4000 SFF Ada, every command of the renderer timed (`PS2_GPU_PROFILE`), four runs at each scale through the first part of
+the stage 4 battle, 2,700 to 4,800 pictures a run. The method and the scripts come from my Rumble Racing port, where a player with a Radeon handheld found the game slow.
+
+| Share of the card's time | 1x | 2x |
+| --- | --- | --- |
+| Drawing | 64 to 65% | 68 to 71% |
+| Uploads | 20 to 21% | 17 to 20% |
+| Colour tables | 13 to 14% | 10 to 11% |
+| Largest single drawing command (median, of about 32) | 13 to 14% | 16 to 20% |
+
+So no single command dominates here, and a third of the time at 1x is not drawing at all but the many small uploads (98 and 126 in the two pictures below).
+
+**Split tiles (`PS2_GPU_STRIPS=2`)** change no picture: two pictures replayed at 1x and 2x leave the same graphics memory with and without them, and all captures of the race are
+the same (10 at 1x, 9 to 11 at 2x). **Whether they are faster is not decided.** Milliseconds for the drawing alone, 20 replays, best of 3, two runs each:
+
+| Picture | 1x off | 1x split | 2x off | 2x split |
+| --- | --- | --- | --- | --- |
+| `fourth-mid` + 400 | 0.61, 0.66 | 0.61, 0.69 | 1.45, 0.87 | 1.00, 0.93 |
+| `pre-fourth` + 600 | 0.74, 0.71 | 0.69, 0.68 | 1.19, 1.24 | 1.25, 1.00 |
+
+At 1x the difference is as small as that between two equal runs. At 2x the two methods disagree: over the race, drawing took about 15% more time with split tiles, measured against the
+uploads of the same pictures, and the replays show nothing of the kind. Other programs shared the card. The default stays: split tiles on Intel only. A Radeon was not tested.
+
 ## Time Attack
 
 One complete lap of the C1 inner loop, start time 23:25, RX-7 FC3S: **5'06"890, rank 1**, against the built-in 7'00"000. The game shows
