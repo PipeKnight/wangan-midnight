@@ -243,6 +243,15 @@ instructions. It took 8 minutes with four compile jobs on a shared server and ne
 power-on with a blank card into the first battle (`tests/prepare.route`) and compiles the 55 vector programs used on the way; the next start
 loaded all 55. The first mission needs at least two more and stage 5 one more, which are compiled during play.
 
+The published 0.1.3 (119379c) went through its trial on 26 December 2026, on a shared server. The AppImage refused a cut-off image and a file that is no
+image. Over a data folder of 0.1.2, with a card holding the won fourth mission, a quick save and a changed key, the setup took 5 1/2 minutes, fetched no
+build tools and removed the former build. Card, quick save and keys stayed byte for byte the same, F8 loaded the quick save, and the fifth mission was
+offered as NEW! (16 of 16 captures as before). With the graphics card the setup's last steps said "Graphics card ready", and the game ran 3,000 frames
+from power-on in a window without a fault; I looked at 36 pictures, up to the opening film. The AppImage, the tarball and the macOS ZIP hold the files
+of that commit, and with the same files a fresh setup had passed before (see "Linux without build tools" below). The finished Windows EXE itself, under Wine,
+accepted the real disc, refused another game and a file of zeros, and began the setup, which I stopped after 100 seconds. The DMG was only compared
+with its checksum. The seven choices of the launcher profile were last tried with 0.1.2.
+
 The published AppImage of 0.1.2 (0854e34) went through the same on 26 December 2026, on a shared server: both wrong files refused, a fresh
 setup and starts with the defaults and with all seven choices in 9 1/2 minutes together. Over a data folder of 0.1.1, with a card holding the
 won fourth mission, a quick save and a changed key, the setup took 8 1/4 minutes and removed the former build. Card, quick save and keys stayed
