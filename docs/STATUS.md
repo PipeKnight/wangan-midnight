@@ -354,6 +354,16 @@ joins at its first button. The runtime's controller test uses SDL's virtual pads
 In the game itself, a virtual pad of that shape (6 axes, 24 buttons, a hat) showed both messages on the picture, and its Start and Cross led from the title through the menus to the choice of the car maker. No real pad
 was tried, and the places of the buttons can differ on a model. The same build gives the same 60 of 60 captures as 0.1.3 over 9,000 frames from power-on into the first battle.
 
+**A controller that gets lost and comes back** (for 0.1.4; [pad-ports.patch](../patches/pad-ports.patch) from my Rumble Racing port, a50c700). It gets its old port again, and
+messages on the picture say that it is gone or back. The runtime's controller test passes with 180, 182 and 22 checks (classic, racing triggers, wheel). The patch also shows
+the game an empty port for 30 frames, so that it can pause. **This game does not pause**, not in 30 empty frames and not in 300: in the first battle the clock runs on and the
+car rolls to a stop. Afterwards the game takes about 78 frames to set the controller up again. With a controller back after 60 frames and Cross held at once, the car picks up
+speed about 0.7 seconds later than without the empty port. So I added the switch `PS2_PAD_EMPTY`, and this game leaves the empty moment out. The race is then the same as before
+the patch in 58 of 58 captures. After a return Start opens the pause menu and Continue goes on. All with virtual controllers; no real one was tried.
+
+**The picture format.** The game has no option of its own for 16:9. Game Option lists sound output, two volumes, vibration, view, transmission, quick select, loading, saving,
+buttons, default and exit.
+
 ## Speed
 
 Version 0.1.1 (program built from 4d345d1), measured on 25 December 2026 on the E-cores of a Core i5-13500 (3.5 GHz) with nothing else running,
