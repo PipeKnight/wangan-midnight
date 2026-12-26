@@ -37,8 +37,8 @@ def runtime(data):
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
         for name in archive.namelist():
             top, kind = name.split("/")[0], name.rsplit(".", 1)[-1]
-            need(".." not in name and (name in ("CMakeLists.txt", "LICENSE") or top in ("cmake", "runtime", "recomp", "host", "tests") and
-                 (kind in ("cmake", "cpp", "hpp", "wgsl", "inc") or name.endswith(("/LICENSE", "/NOTICE", "/rcheevos-LICENSE.txt")))), f"Unexpected runtime file {name}")
+            need(".." not in name and (name in ("CMakeLists.txt", "LICENSE", "PIPEKNIGHT") or top in ("cmake", "runtime", "recomp", "host", "tests") and
+                 (kind in ("cmake", "cpp", "hpp", "h", "wgsl", "inc") or name.endswith(("/LICENSE", "/NOTICE", "/rcheevos-LICENSE.txt")))), f"Unexpected runtime file {name}")
         return {name: hashlib.sha256(archive.read(name)).hexdigest() for name in archive.namelist()}
 
 

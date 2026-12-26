@@ -47,7 +47,7 @@ def portable_installer(source):
     script = (source / "scripts/portable.ps1").read_text(encoding="utf-8-sig")
     script = script[script.index("param("):]
     script = script.replace("$repo = Split-Path -Parent $PSScriptRoot", "$repo = Split-Path -Parent $Dir")
-    script = script[:script.index("    @{ Name = 'mingit'")].rstrip().removesuffix(",") + "\n" + script[script.index(")\n# Space to have free"):]
+    script = script[:script.index("    @{ Name = 'mingit'")].rstrip().removesuffix(",") + "\n)\n" + script[script.index("# Space to have free"):]
     script = script[:script.index("    if ($tool.Name -eq 'mingit')")] + script[script.index("    Set-Content -LiteralPath (Marker $tool)"):]
     script = script[:script.index("function Write-EnvFiles")] + script[script.index("function Show-Version"):]
     script = "\n".join(line for line in script.splitlines() if not line.strip().startswith(
@@ -63,10 +63,10 @@ FOLDERS = ("cmake", "runtime", "recomp", "host", "tests")
 def runtime_files(source, patches):
     """The patched runtime's files that a package takes. Whatever a patch adds to these folders belongs to it, with any ending."""
     added = {name for patch in patches for name in re.findall(r"^--- /dev/null\n\+\+\+ b/(\S+)", text(patch).decode(), re.M)}
-    files = {source / "CMakeLists.txt", source / "LICENSE"}
+    files = {source / "CMakeLists.txt", source / "LICENSE", source / "PIPEKNIGHT"}
     for folder in FOLDERS:
         files |= {f for f in (source / folder).rglob("*") if f.is_file() and (f.relative_to(source).as_posix() in added or
-                  f.suffix in (".cmake", ".cpp", ".hpp", ".wgsl", ".inc") or f.name in ("LICENSE", "NOTICE", "rcheevos-LICENSE.txt"))}
+                  f.suffix in (".cmake", ".cpp", ".hpp", ".h", ".wgsl", ".inc") or f.name in ("LICENSE", "NOTICE", "rcheevos-LICENSE.txt"))}
     left = {f.name: f for folder in FOLDERS for f in (source / folder).rglob("*") if f.is_file() and f not in files}
     for file in files:  # an included file that stays behind would only fail in the player's build
         for name in re.findall(r'^\s*#\s*include\s*"([^"]+)"', file.read_text(encoding="utf-8", errors="replace"), re.M):
@@ -83,7 +83,7 @@ def support(dest, work):
         source = Path(temp) / "native"
         backend.prepare(source, work / "downloads", source_only=True)
         with zipfile.ZipFile(dest / backend.BUNDLE.name, "w") as archive:  # fixed dates: the player's build stays valid
-            for file in runtime_files(source, backend.patches()):
+            for file in runtime_files(source, []):
                 archive.writestr(zipfile.ZipInfo(file.relative_to(source).as_posix()), text(file), compress_type=zipfile.ZIP_STORED)
         if os.name == "nt":
             (dest / "portable.ps1").write_text(portable_installer(source), encoding="utf-8-sig")
