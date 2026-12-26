@@ -1,6 +1,6 @@
 # Acceptance
 
-| Check | State on 25 December 2026 |
+| Check | State on 26 December 2026 |
 | --- | --- |
 | Disc recognised by contents, unrelated and truncated images rejected | Real disc passes. Rejections tested on synthetic images |
 | Boot to title and menu | Passed, software renderer |
@@ -14,7 +14,7 @@
 | Time Attack | One full C1 lap, 5'06"890, kept in the records after a restart |
 | Mission mode | First four missions won, each kept by the card after a restart. The fifth runs up to its battle |
 | Classic pad, racing triggers, wheels, force feedback | Open (`LGDEV.IRX` suggests a Logitech wheel driver) |
-| Packages for Windows, Linux and macOS | v0.1.1 is published. Its Linux AppImage set the game up from the real disc, fresh and over 0.1.0 with its card, quick save and keys, and started it. Windows and macOS: built without game data only, never set up from a disc |
+| Packages for Windows, Linux and macOS | v0.1.2 is published. Its Linux AppImage set the game up from the real disc, fresh and over 0.1.1 with its card, quick save and keys, and started it. Windows and macOS: built without game data only, never set up from a disc |
 | RecompLauncher | The profile claims [five of six features](LAUNCHER.md). Each was tried with the Linux AppImage, without the launcher. Score on its card open |
 
 ## Route (absolute frames, unformatted card)
