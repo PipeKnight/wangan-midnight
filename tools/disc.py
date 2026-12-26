@@ -25,7 +25,7 @@ class Disc:
                 break
         else:
             self.file.close()
-            raise ValueError("No ISO 9660 volume in any known sector layout")
+            raise ValueError("This file is not a plain disc image. The game needs an .iso, or a .bin with raw CD sectors; images in other forms, such as .chd or .cso, have to be converted to .iso first")
         self.volume = self.sector(16)
         self.blocks = struct.unpack_from("<I", self.volume, 80)[0]
         lba, size = struct.unpack_from("<I4xI", self.volume, 156 + 2)

@@ -286,10 +286,29 @@ names the disc it found when it refuses one. The new EXE, compiled from the same
 discs and refused a third. The package build on Windows repeats that. For the setup under Wine the build tools were already in place; their download was not
 tested, nor a whole setup, nor a real Windows PC with the real disc.
 
+**Linux without build tools.** SteamOS comes without Clang, CMake and Ninja, so the setup stopped there at once. From 0.1.3 it fetches a locked set of packages when the
+system lacks them (`tools/linux_tools.py`, from my [Initial D](https://github.com/PipeKnight/initial-d-special-stage) port, c631619). Tested on Linux on 26 December 2026
+from the package's own files, with only the programs of a published SteamOS package list in reach, no internet and the graphics card hidden, in a data folder named
+`Games (SD card) & Wangan's [2]`:
+
+* The whole setup took 457 seconds: 72 units, 55 vector programs ready, no header of the test computer among 27,267, at most 1.3 GB of memory for all processes and
+  350 MB for one compiler. The tools took at most 1.9 GB while they were unpacked and 1.5 GB after. The packages came from a copy; Initial D tried the real download.
+* Such a folder needs both the tool file, which puts the tools into `~/.local/share/game-build-tools` when the path has characters such as `[`, and
+  [any-folder.patch](../patches/any-folder.patch) (Initial D, 09b598f), which protects the paths in the runtime's own build steps.
+* Without the packages and without internet the setup says so, and that it goes on where it stopped. A `.chd` file is refused with a hint to convert it, also in a window.
+* The same setup with this server's own tools fetched nothing (976 seconds, the server was busier). Both builds, and the published 0.1.2, give the same 60 of 60 captures over
+  9,000 frames from power-on into the first battle.
+* The runtime's 13 small build steps, run alone in a folder with that name with the server's own CMake 3.28: all fail without any-folder.patch and all pass with it.
+  WRC 3 found that a `#` in the path still stops a build with CMake 3.28.
+* The build made with the fetched tools ran 3,000 frames in a window on an RTX 4000 SFF. I looked at the pictures: the Genki logo, the caution screen and the
+  memory card question, where it waited because nobody pressed a button.
+
+Not tested: a real SteamOS, its Gaming Mode, a Radeon card, a read-only system, and the whole download with this game.
+
 **Ending the setup early.** In WRC 3 the unseen game of the setup went on until its last frame when something without a terminal, as a launcher may be,
 ended only the first process. For 0.1.3 `tools/together.py` from my [WRC 3](https://github.com/PipeKnight/wrc-3) port ties the compiler, the unseen game and
 the graphics card step to the setup: a small watcher on Linux and macOS, a job object on Windows. A test kills a made-up setup and waits until everything
-it started is gone; it passes on Linux. No complete setup has run with this here yet, and no real Windows PC or Mac has tried it. A launcher that ends only
+it started is gone; it passes on Linux. Complete setups on Linux run with it as before; no real Windows PC or Mac has tried it. A launcher that ends only
 the Windows EXE still leaves the setup below it running.
 
 ## Pedal pressure

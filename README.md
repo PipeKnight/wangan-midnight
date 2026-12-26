@@ -29,8 +29,8 @@ what the RecompLauncher profile covers.
 | System | File | Needed first |
 | --- | --- | --- |
 | Windows x64 | `WanganMidnight-Windows-x64.exe`, or `WanganMidnight-Easy-Setup-Windows-x64.zip` for RecompLauncher | nothing; the first start downloads the build tools |
-| Linux x64 | `WanganMidnight-Linux-x64.AppImage` or `.tar.gz` | Python 3.10+, Clang, CMake, Ninja, curl, SDL2 development files |
-| macOS 15 or later, Apple Silicon | `WanganMidnight-macOS-arm64.dmg`, or the `.zip` for RecompLauncher | the same, for example `brew install cmake ninja sdl2` and Xcode's command line tools |
+| Linux x64 | `WanganMidnight-Linux-x64.AppImage` or `.tar.gz` | Python 3.10+ and curl; the first start downloads the build tools if the system lacks them |
+| macOS 15 or later, Apple Silicon | `WanganMidnight-macOS-arm64.dmg`, or the `.zip` for RecompLauncher | Python 3.10+, Clang, CMake, Ninja, SDL2, for example `brew install cmake ninja sdl2` and Xcode's command line tools |
 
 The programs are not signed with a paid certificate, so Windows and macOS may warn about an unknown publisher. `SHA256SUMS` lists the
 checksums. GitHub's tool shows where a file comes from:
@@ -39,8 +39,13 @@ checksums. GitHub's tool shows where a file comes from:
 gh attestation verify WanganMidnight-Windows-x64.exe --repo PipeKnight/wangan-midnight
 ```
 
-Start it and choose your disc image. The first start builds the game, which took about 10 minutes in my tests and needs about 260 MB, on Windows more for the build tools. Later starts go straight to the
-game. A new version builds the game once more and keeps memory card, keys and quick saves. Keep the image where it is. Memory card, keys, quick saves and logs are kept in the data folder:
+Start it and choose your disc image. The first start builds the game, which took about 10 minutes in my tests and needs about 260 MB, on Windows more for the build tools. A Linux system
+without Clang, CMake, Ninja and the SDL2 development files, such as SteamOS, downloads 320 MB of build tools into the data folder; they take
+1.5 GB there and change nothing in the system. If the data folder's path has characters such as `:` `,` `[` in it, the tools go to
+`~/.local/share/game-build-tools` instead, because CMake cannot work from such a place. If something fails, the newest file in the folder `logs`
+says why.
+
+Later starts go straight to the game. A new version builds the game once more and keeps memory card, keys and quick saves. Keep the image where it is. Memory card, keys, quick saves and logs are kept in the data folder:
 `%LOCALAPPDATA%\WanganMidnightRecomp`, `~/.local/share/WanganMidnightRecomp` or
 `~/Library/Application Support/WanganMidnightRecomp`.
 
@@ -68,6 +73,10 @@ Images, the boot program, generated code, saves and captures stay under `local/`
 The runtime is [ps2-native-recomp](https://github.com/exoteric33/ps2-native-recomp/tree/157e1781de61c1b338986a8f6350024838c048f1) at a
 pinned revision plus the [patch stack](patches/order.txt) shared with my other PS2 ports. Several patches bring later upstream work
 (MIT) to that revision; each file names its source. See [patches/LICENSE](patches/LICENSE). MIT licence.
+
+The build tools for Linux systems without any come from [conda-forge](https://conda-forge.org) and are installed with
+[micromamba](https://github.com/mamba-org/mamba). They are downloaded to the player's computer and are not part of this project's files; each
+package keeps its own licence.
 
 The icon is the game's official cover art. It belongs to its owners and is [not covered by the MIT licence](packaging/ICON.md).
 The picture comes from [xlenore/ps2-covers](https://github.com/xlenore/ps2-covers), which had no licence on 25 December 2026.
