@@ -34,6 +34,7 @@ ROUTES = {"prepare": 9000}
 PEDALS = "20-60,8-128"
 ENTRIES = ROOT / "tools/entries.txt"  # code addresses the translator cannot find by itself
 RUNNER = "build/ps2run" + EXE
+PAD_LIST = ROOT / "third_party/gamecontrollerdb/gamecontrollerdb.txt"  # button layouts of controllers that SDL does not know
 
 
 class WrongDisc(ValueError):
@@ -283,7 +284,7 @@ def play(args, slot, info, image, compiler):
     data = args.data_dir
     (data / "logs").mkdir(parents=True, exist_ok=True)
     env = environment(slot, compiler, args.api)
-    env.update(PS2_KEYS=str(data / "keys.ini"), PS2_PAD_PROFILE=args.controls, PS2_PAD_PEDAL_RANGE=PEDALS,
+    env.update(PS2_KEYS=str(data / "keys.ini"), PS2_PAD_PROFILE=args.controls, PS2_PAD_PEDAL_RANGE=PEDALS, PS2_PAD_LIST=str(PAD_LIST),
                PS2_PAD_EMPTY="0")  # this game never pauses for a lost controller, so it need not see an empty port; see docs/STATUS.md
     if args.size:
         env["PS2_WINDOW_SIZE"] = args.size

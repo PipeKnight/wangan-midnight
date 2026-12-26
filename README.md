@@ -50,7 +50,7 @@ Later starts go straight to the game. A new version builds the game once more an
 `~/Library/Application Support/WanganMidnightRecomp`.
 
 - **F1**, or Select and Start together, opens the menu: quick saves, picture, resolution, keys, quit.
-- A controller that is not known by its model joins when you press a button on it. If its buttons are in the wrong places, F1, Change keys
+- Controllers are known by their model, many of them through the community's list. One that is not known joins when you press a button on it. If its buttons are in the wrong places, F1, Change keys
   swaps them. If a pad has an X-input mode, that one is always known. (New in 0.1.4, not released yet.)
 - `--controls racing-triggers` puts accelerator and brake on the triggers and leaves the buttons free.
 - `--help` lists every option.
@@ -75,6 +75,10 @@ Images, the boot program, generated code, saves and captures stay under `local/`
 The runtime is [ps2-native-recomp](https://github.com/exoteric33/ps2-native-recomp/tree/157e1781de61c1b338986a8f6350024838c048f1) at a
 pinned revision plus the [patch stack](patches/order.txt) shared with my other PS2 ports. Several patches bring later upstream work
 (MIT) to that revision; each file names its source. See [patches/LICENSE](patches/LICENSE). MIT licence.
+
+The button layouts of controllers that SDL does not know come from the community's
+[SDL_GameControllerDB](https://github.com/mdqinc/SDL_GameControllerDB) at commit `70f82c2cf9390c3f0add552eb36b60d360c4f91d`, unchanged, under the
+[zlib licence](third_party/gamecontrollerdb/LICENSE).
 
 The build tools for Linux systems without any come from [conda-forge](https://conda-forge.org) and are installed with
 [micromamba](https://github.com/mamba-org/mamba). They are downloaded to the player's computer and are not part of this project's files; each

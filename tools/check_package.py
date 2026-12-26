@@ -73,7 +73,10 @@ def main():
         for layout in ("classic", "racing-triggers", "wheel"):
             subprocess.run([work / ("build/ps2padtest" + desktop.EXE)], cwd=work, check=True, timeout=120, stdout=subprocess.DEVNULL,
                            env=dict(env, PS2_PAD_PROFILE=layout))
-        print("Package: controller tests passed for the classic, racing trigger and wheel layouts")
+        listed = support / "third_party/gamecontrollerdb/gamecontrollerdb.txt"  # every 8BitDo entry of the list
+        subprocess.run([work / ("build/ps2padtest" + desktop.EXE)], cwd=work, check=True, timeout=240, stdout=subprocess.DEVNULL,
+                       env=dict(env, PS2_PAD_LIST=str(listed), PS2_PAD_LIST_PLATFORM="Windows"))
+        print("Package: controller tests passed for the classic, racing trigger and wheel layouts, and for the list of controllers")
         for name in ("ps2fieldmotiontest", "ps2startsdltest", "ps2frameclocktest", "ps2uploadtest"):
             subprocess.run([work / ("build/" + name + desktop.EXE)], cwd=work, check=True, timeout=120)
         print("Package: tests passed for the mixing of two fields, the start without a sound driver, the speed without sound and slow uploads")
