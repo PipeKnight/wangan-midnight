@@ -278,6 +278,14 @@ empty shader cache at its beginning:
 card hidden showed. Seen only on Linux with an NVIDIA card; whether other drivers and Windows keep the shaders is not tested. The wait comes back when
 the driver is updated or its cache is emptied.
 
+**The Windows EXE and the disc.** The EXE looks at the disc image before it downloads anything. In [Battle Gear 3](https://github.com/PipeKnight/battle-gear-3/issues/1)
+this look refused every right disc, because it searched only the first 1,024 sectors. Here `SYSTEM.CNF` lies at sector 330, so the published 0.1.2 is not affected.
+Its EXE, run under Wine 9 with Wine Mono on 26 December 2026, accepted the real disc, refused the disc of another game and a file of zeros, and began the setup, which I
+stopped while it compiled the translator. For 0.1.3 the EXE reads the disc's directory as in Battle Gear 3 (df2c7df), so the place no longer matters, and
+names the disc it found when it refuses one. The new EXE, compiled from the same source as the package does it, passed the same test, and on Windows 11 it recognised two made-up
+discs and refused a third. The package build on Windows repeats that. For the setup under Wine the build tools were already in place; their download was not
+tested, nor a whole setup, nor a real Windows PC with the real disc.
+
 **Ending the setup early.** In WRC 3 the unseen game of the setup went on until its last frame when something without a terminal, as a launcher may be,
 ended only the first process. For 0.1.3 `tools/together.py` from my [WRC 3](https://github.com/PipeKnight/wrc-3) port ties the compiler, the unseen game and
 the graphics card step to the setup: a small watcher on Linux and macOS, a job object on Windows. A test kills a made-up setup and waits until everything
