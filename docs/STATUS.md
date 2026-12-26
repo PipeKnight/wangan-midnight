@@ -169,18 +169,27 @@ nothing: the first mission fully drawn, stage 5, the second battle of stage 4 an
 saved state after the mission is the same to the last byte. The new build was made by the player setup, the old one by `tools/port.sh`.
 `achievements-bracket-path` is left out, because this port has no achievements.
 
-* `host-uploads` watches for very slow copies to the graphics card (Linux with NVIDIA). Stage 4 on the card at 4x, 20 captures, gives the same
-  pictures without a change, with the change forced after 200 copies, and with the other way from the start. The log of the forced run says "from now
-  on uploads go through ordinary memory" and counts 200 copies before and 400 after. The real fault has not been seen here.
-  For 0.1.2 its newer form is in (from Racing Battle, 871ec34). It changes over after two or more slow copies in a row or several scattered ones
-  within a second, so a single pause no longer does it. The same check with 0.1.0 as the reference: 20 of 20 captures are the same without a
-  change, with slowed copies from the 200th on (`PS2_TEST_SLOW_UPLOADS=200`; the change came with the second one) and with the other way from the start.
-  With the software renderer 80 of 80 captures of all patches of 0.1.2 together are as before.
+* `host-uploads` (from Battle Gear 3, 3b73629, for 0.1.2) watches for very slow copies to the graphics card (Linux with NVIDIA). When several in a row
+  or within a second lose too much time, the game sends its data through ordinary memory from then on, now with the textures too. All checks on the
+  card, 26 December 2026, against the build before it:
+
+  | Run | Way of the data | Captures the same |
+  |---|---|---|
+  | Power-on into the first battle, 1x | normal; changed over by itself after 4 slow copies (282 ms lost, 0.29 MB in 212 ms) | 60 of 60 |
+  | The same, every texture copy slowed (`PS2_TEST_SLOW_TEXTURES=1`) | changed over after 49 texture copies (253 ms lost) | 60 of 60 |
+  | Stage 4, 1x and 2x | normal, no change | 20 of 20 each |
+  | Stage 4, 1x and 2x, every texture copy slowed | no change: this scene copies too few textures (91 to 109 of the 250 ms) | 20 of 20 each |
+  | Stage 4, 1x and 2x | ordinary memory from the start (`PS2_GPU_HOST_UPLOADS=1`) | 20 of 20 each |
+
+  After both changes no copy went the direct way any more. The first run is the only change in this game that nobody forced. Whether it was the lasting fault
+  of the other ports or a short jam on the shared computer is not known: the run took as long as the one of the build before, 115 and 120 s.
+  Speed after a change was not measured. `tools/check_package.py` runs the test of the rule (`ps2uploadtest`).
 * `sound-driver` and `silent-clock` (both from Battle Gear 3, 1156b53) come after it, for 0.1.2. With a sound driver that SDL cannot use
   (`SDL_AUDIODRIVER=nosuch`) 0.1.1 stops at once with "Audio target not available"; with the patch the game goes on without sound, 3,000 refreshes in
   50.00 s. `silent-clock` keeps the speed when a driver but no device is there. That fault hardly shows in this game: from the opening to the
   title 0.1.1 ran at 60.06 and 60.13 refreshes a second, the new build at 59.98 and 60.01 (`AUDIODEV=nosuchdevice`, on the graphics card).
   `tools/check_package.py` runs the tests of both and of `field-motion`.
+  With the software renderer 80 of 80 captures with these two and an earlier form of `host-uploads` are as before.
 * The lap, the battle and the main menu on the card are identical to the build before, one capture each.
 
 * `field-lines` (from Battle Gear 3) was added last. The game draws 224 lines per field and moves the whole display up by half a line in
