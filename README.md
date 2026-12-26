@@ -50,6 +50,8 @@ Later starts go straight to the game. A new version builds the game once more an
 `~/Library/Application Support/WanganMidnightRecomp`.
 
 - **F1**, or Select and Start together, opens the menu: quick saves, picture, resolution, keys, quit.
+- A controller that is not known by its model joins when you press a button on it. If its buttons are in the wrong places, F1, Change keys
+  swaps them. If a pad has an X-input mode, that one is always known. (New in 0.1.4, not released yet.)
 - `--controls racing-triggers` puts accelerator and brake on the triggers and leaves the buttons free.
 - `--help` lists every option.
 

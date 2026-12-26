@@ -348,6 +348,12 @@ So the throttle is full at 60 and the brake at about 128 of 255. The setup sprea
 22 checks fail with it, because they compare with the fixed values of the full range; half travel gives 39 and 66, as it should, and
 releasing and unplugging the pedals still work. Without the range all 22 pass. No real controller or wheel has been tried.
 
+**Controllers without a known layout** (for 0.1.4; [pad-layout.patch](../patches/pad-layout.patch) from my Initial D port, c4c85e4, with one line of context changed). SDL has
+no button layout for some controllers, for example 8BitDo pads in their D-input mode, and the runner ignored them. Such a pad now gets the usual layout for its shape and
+joins at its first button. The runtime's controller test uses SDL's virtual pads and passes: 155 checks with the classic layout, 157 with the racing triggers, 22 for a wheel.
+In the game itself, a virtual pad of that shape (6 axes, 24 buttons, a hat) showed both messages on the picture, and its Start and Cross led from the title through the menus to the choice of the car maker. No real pad
+was tried, and the places of the buttons can differ on a model. The same build gives the same 60 of 60 captures as 0.1.3 over 9,000 frames from power-on into the first battle.
+
 ## Speed
 
 Version 0.1.1 (program built from 4d345d1), measured on 25 December 2026 on the E-cores of a Core i5-13500 (3.5 GHz) with nothing else running,

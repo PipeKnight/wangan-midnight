@@ -101,3 +101,4 @@ host-uploads.patch
 sound-driver.patch
 silent-clock.patch
 any-folder.patch
+pad-layout.patch
