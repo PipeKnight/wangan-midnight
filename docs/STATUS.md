@@ -278,6 +278,12 @@ empty shader cache at its beginning:
 card hidden showed. Seen only on Linux with an NVIDIA card; whether other drivers and Windows keep the shaders is not tested. The wait comes back when
 the driver is updated or its cache is emptied.
 
+**Ending the setup early.** In WRC 3 the unseen game of the setup went on until its last frame when something without a terminal, as a launcher may be,
+ended only the first process. For 0.1.3 `tools/together.py` from my [WRC 3](https://github.com/PipeKnight/wrc-3) port ties the compiler, the unseen game and
+the graphics card step to the setup: a small watcher on Linux and macOS, a job object on Windows. A test kills a made-up setup and waits until everything
+it started is gone; it passes on Linux. No complete setup has run with this here yet, and no real Windows PC or Mac has tried it. A launcher that ends only
+the Windows EXE still leaves the setup below it running.
+
 ## Pedal pressure
 
 The game reads how hard Cross and Square are pressed. Each run held one pressure from the same moment: Cross for 88 frames in the first

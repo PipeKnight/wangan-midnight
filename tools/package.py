@@ -26,7 +26,7 @@ NAME = "WanganMidnight"
 APP_ID = "io.github.PipeKnight.WanganMidnight"
 PROFILE = ROOT / "recomplauncher.json"
 PACKAGING = ROOT / "packaging"
-TOOLS = ("tools/backend.py", "tools/build.py", "tools/desktop.py", "tools/disc.py", "tools/entries.txt")
+TOOLS = ("tools/backend.py", "tools/build.py", "tools/desktop.py", "tools/disc.py", "tools/entries.txt", "tools/together.py")
 
 
 def text(path):
