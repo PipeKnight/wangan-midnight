@@ -354,9 +354,12 @@ joins at its first button. The runtime's controller test uses SDL's virtual pads
 In the game itself, a virtual pad of that shape (6 axes, 24 buttons, a hat) showed both messages on the picture, and its Start and Cross led from the title through the menus to the choice of the car maker. No real pad
 was tried, and the places of the buttons can differ on a model. The same build gives the same 60 of 60 captures as 0.1.3 over 9,000 frames from power-on into the first battle.
 
-**The community's list of layouts** (for 0.1.4; [pad-list.patch](../patches/pad-list.patch) from my Initial D port, 0d75bd1). A pad that SDL has no layout for is looked up in
+**The community's list of layouts** (for 0.1.4; [pad-list.patch](../patches/pad-list.patch) from my Initial D port, 0d75bd1, corrected in my Bomberman Kart port, eb7936a). A pad that SDL has no layout for is looked up in
 [SDL_GameControllerDB](https://github.com/mdqinc/SDL_GameControllerDB) first; the usual layout by shape is for those that are not there. A pad that already works keeps its layout.
-The test tries all 71 entries of 8BitDo for Windows on virtual pads, each button, stick and trigger alone: 152 checks passed. No real controller was tried.
+The test tries all 71 entries of 8BitDo for Windows on virtual pads, each button, stick and trigger alone, and one model twice at the same time: 154 checks passed.
+In the first form only the first of several pads of one model joined when they were connected together; one of the 154 checks fails without the correction. In the game, two
+such pads connected in the same frame are now in ports 1 and 2; before, only port 1 was filled. The first battle gives the same 58 of 58 captures as before. All with virtual
+controllers; no real one was tried.
 
 **A controller that gets lost and comes back** (for 0.1.4; [pad-ports.patch](../patches/pad-ports.patch) from my Rumble Racing port, a50c700). It gets its old port again, and
 messages on the picture say that it is gone or back. The runtime's controller test passes with 180, 182 and 22 checks (classic, racing triggers, wheel). The patch also shows
