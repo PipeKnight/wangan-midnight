@@ -320,7 +320,7 @@ the graphics card step to the setup: a small watcher on Linux and macOS, a job o
 it started is gone; it passes on Linux. Complete setups on Linux run with it as before; no real Windows PC or Mac has tried it. A launcher that ends only
 the Windows EXE still leaves the setup below it running.
 
-**Started by RecompLauncher on Windows** (for 0.1.4). RecompLauncher does not hide the console of a game it starts, and the EXE is a console program, so an empty console window
+**Started by RecompLauncher on Windows** (for 1.0.0). RecompLauncher does not hide the console of a game it starts, and the EXE is a console program, so an empty console window
 stood beside the game for as long as it ran. With `--direct` and a console that nobody else uses, the EXE now lets go of it and passes messages and exit code on. The setup, a
 double-click and a start from a terminal keep their console. Checked on Windows 11 with made-up programs in place of the launcher, Python and the game: the old EXE shows the
 window the whole time, the new one for about 0.1 seconds.
@@ -330,7 +330,7 @@ tools already in place. It then ran the game for 1,500 frames with the software 
 package's start command with the profile's arguments ran 3,000 frames in a window on an RTX 4000 SFF. In 468 looks at the list of windows there was only the game's. Not tested:
 RecompLauncher itself, the game on a real Windows PC, and the start on a Mac.
 
-**A computer without a usable graphics card** (for 0.1.4; [no-software-card.patch](../patches/no-software-card.patch) from my Enthusia port, 1cda224, with the correction for Macs
+**A computer without a usable graphics card** (for 1.0.0; [no-software-card.patch](../patches/no-software-card.patch) from my Enthusia port, 1cda224, with the correction for Macs
 in e49ca32 and one of my own, below). Where a graphics chip has neither Direct3D 12 nor Vulkan, Windows offers only Microsoft's Basic Render Driver, a graphics card that a program only plays. A player of
 Enthusia had such a computer, and the runner crashed inside that driver at the start. The crash was not reproduced. This game has the same code, so it now passes over such a
 driver too: its own software renderer draws, and a note over the picture names the cause for 12 seconds. The setup says it as well.
@@ -346,6 +346,31 @@ driver too: its own software renderer draws, and a note over the picture names t
 
 **It is too slow to play like that.** In the first battle the whole program needs about 300 million processor cycles for a picture with the software renderer (E-cores of an
 i5-13500, 300 pictures). Two cores at 1.7 GHz have 3,400 million a second: at best 11 pictures a second instead of 60. This is counted in cycles, not measured on such a computer.
+
+**A setup that goes on** (for 1.0.0). The setup prepares the vector programs with a run of the game. If that failed, the setup stopped, although the game was built. Now it says so and
+finishes. Without any prepared program and without a compiler the first battle ran 200 frames from a saved state to its end, only slower.
+
+**A line for each slow second** (for 1.0.0; [slow-seconds.patch](../patches/slow-seconds.patch) from my Enthusia port, 72d2637, in the form of my Kaido Battle 2 port). It names the load of the
+processor and the waits for values from the graphics card, at most 600 times.
+
+## Keyboard
+
+New default keys for 1.0.0, [driving-keys.patch](../patches/driving-keys.patch) from my WRC: Rally Evolved port (e4bf165) with a table for this game. The game's own page BUTTON CONFIG names Circle for "back",
+Cross for the accelerator, Triangle for the view, Square for the brake, R1 and L1 for the gears. Each button was held for 40 frames in the first battle:
+
+| Button | Effect in the first battle |
+| --- | --- |
+| Cross, Square, Triangle | accelerates, brakes, changes the view |
+| Circle | nothing while the car moves, reverse gear when it stands |
+| Start | pause menu; Start again goes on |
+| Start with Triangle | the same, but the view changes when the pause ends. So Escape is Start alone |
+| L1, R1 | nothing with the automatic gearbox |
+| L2, R2, L3, R3, Select, D-pad up and down, right stick up and down, left stick up | nothing |
+
+The right stick is no pedal here, so the arrow keys up and down stay for the menus: on Cross they would choose something in every menu. With the key file of an older version, real key presses in a window gave:
+W faster, S slower, C another view, Escape the pause menu, the down arrow the next line, Escape on with the same view, W with A faster and to the left. The controller test has 18 more checks for this and for the hint.
+
+**The hint "F1: menu and quit"** ([start-hint.patch](../patches/start-hint.patch), from the same port, 19a9c44) stands for five seconds at the top of the first black pictures and the Genki logo and covers no text.
 
 ## Pedal pressure
 
@@ -365,20 +390,20 @@ So the throttle is full at 60 and the brake at about 128 of 255. The setup sprea
 22 checks fail with it, because they compare with the fixed values of the full range; half travel gives 39 and 66, as it should, and
 releasing and unplugging the pedals still work. Without the range all 22 pass. No real controller or wheel has been tried.
 
-**Controllers without a known layout** (for 0.1.4; [pad-layout.patch](../patches/pad-layout.patch) from my Initial D port, c4c85e4, with one line of context changed). SDL has
+**Controllers without a known layout** (for 1.0.0; [pad-layout.patch](../patches/pad-layout.patch) from my Initial D port, c4c85e4, with one line of context changed). SDL has
 no button layout for some controllers, for example 8BitDo pads in their D-input mode, and the runner ignored them. Such a pad now gets the usual layout for its shape and
 joins at its first button. The runtime's controller test uses SDL's virtual pads and passes: 155 checks with the classic layout, 157 with the racing triggers, 22 for a wheel.
 In the game itself, a virtual pad of that shape (6 axes, 24 buttons, a hat) showed both messages on the picture, and its Start and Cross led from the title through the menus to the choice of the car maker. No real pad
 was tried, and the places of the buttons can differ on a model. The same build gives the same 60 of 60 captures as 0.1.3 over 9,000 frames from power-on into the first battle.
 
-**The community's list of layouts** (for 0.1.4; [pad-list.patch](../patches/pad-list.patch) from my Initial D port, 0d75bd1, corrected in my Bomberman Kart port, eb7936a). A pad that SDL has no layout for is looked up in
+**The community's list of layouts** (for 1.0.0; [pad-list.patch](../patches/pad-list.patch) from my Initial D port, 0d75bd1, corrected in my Bomberman Kart port, eb7936a). A pad that SDL has no layout for is looked up in
 [SDL_GameControllerDB](https://github.com/mdqinc/SDL_GameControllerDB) first; the usual layout by shape is for those that are not there. A pad that already works keeps its layout.
 The test tries all 71 entries of 8BitDo for Windows on virtual pads, each button, stick and trigger alone, and one model twice at the same time: 154 checks passed.
 In the first form only the first of several pads of one model joined when they were connected together; one of the 154 checks fails without the correction. In the game, two
 such pads connected in the same frame are now in ports 1 and 2; before, only port 1 was filled. The first battle gives the same 58 of 58 captures as before. All with virtual
 controllers; no real one was tried.
 
-**A controller that gets lost and comes back** (for 0.1.4; [pad-ports.patch](../patches/pad-ports.patch) from my Rumble Racing port, a50c700). It gets its old port again, and
+**A controller that gets lost and comes back** (for 1.0.0; [pad-ports.patch](../patches/pad-ports.patch) from my Rumble Racing port, a50c700). It gets its old port again, and
 messages on the picture say that it is gone or back. The runtime's controller test passes with 180, 182 and 22 checks (classic, racing triggers, wheel). The patch also shows
 the game an empty port for 30 frames, so that it can pause. **This game does not pause**, not in 30 empty frames and not in 300: in the first battle the clock runs on and the
 car rolls to a stop. Afterwards the game takes about 78 frames to set the controller up again. With a controller back after 60 frames and Cross held at once, the car picks up
@@ -581,7 +606,7 @@ reached. I have not confirmed what either value means.
 AC Scenario Records (13'58"466, 23:45, FC3S) and shows CHARACTER'S CAR as a seventh entry in the car selection, with Akio's S30 Z in it.
 With a card from before the win and the same buttons the list ends after six. So the card keeps finished runs only, as in an arcade.
 
-**Writing the card in parts** (for 0.1.4; the changed [card patch](../patches/ps2-native-recomp-z-card-write.patch) of my WRC: Rally Evolved port, fb5f1d4). After a save the
+**Writing the card in parts** (for 1.0.0; the changed [card patch](../patches/ps2-native-recomp-z-card-write.patch) of my WRC: Rally Evolved port, fb5f1d4). After a save the
 runner copied the whole card for its writer in one frame, which could cost a small hitch on a weak computer. Now it copies 32 parts over quiet frames. I replayed the save
 after the fourth mission with the published 0.1.3 and with the new build: 48 of 48 captures and the two card files are the same. From power-on with the card of the new
 build, 16 of 16 captures match the earlier run that led into the fifth mission. Rally Evolved's test of the card writer (interrupted copies, a blocked writer, a retry, a
@@ -630,7 +655,7 @@ here, not a real console.
   recognition and the `CDDATA.LOC`/`CDDATA.000` archive layout.
 * Not needed so far: `txrz-hud.patch`. It matches Zero's own counter textures, and the digits here are complete with `field-lines`.
 * Left out for now, optional: wide race camera, texture filtering, achievements.
-* `riding-input.patch` puts Square (brake) on the B key and Triangle (back) on Z, as in the other PipeKnight ports. The F1 menu can change them.
+* The keyboard has [keys for this game](#keyboard) since 1.0.0. Up to 0.1.3 the brake was on B and Triangle on Z, as in the other PipeKnight ports.
 
 ## Reproduce
 
