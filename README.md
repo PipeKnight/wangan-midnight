@@ -26,6 +26,9 @@ what the RecompLauncher profile covers.
 
 ## Download and play
 
+The game needs a graphics card with Direct3D 12 or Vulkan (on a Mac: Metal). On Windows, Intel graphics of the 4th Core generation (2013, such as HD Graphics 4400) and older have neither.
+There the game should start from 0.1.4 on, but the processor has to draw the picture, and that is too slow to play.
+
 | System | File | Needed first |
 | --- | --- | --- |
 | Windows x64 | `WanganMidnight-Windows-x64.exe`, or `WanganMidnight-Easy-Setup-Windows-x64.zip` for RecompLauncher | nothing; the first start downloads the build tools |

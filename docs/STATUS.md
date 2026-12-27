@@ -330,6 +330,23 @@ tools already in place. It then ran the game for 1,500 frames with the software 
 package's start command with the profile's arguments ran 3,000 frames in a window on an RTX 4000 SFF. In 468 looks at the list of windows there was only the game's. Not tested:
 RecompLauncher itself, the game on a real Windows PC, and the start on a Mac.
 
+**A computer without a usable graphics card** (for 0.1.4; [no-software-card.patch](../patches/no-software-card.patch) from my Enthusia port, 1cda224, with the correction for Macs
+in e49ca32 and one of my own, below). Where a graphics chip has neither Direct3D 12 nor Vulkan, Windows offers only Microsoft's Basic Render Driver, a graphics card that a program only plays. A player of
+Enthusia had such a computer, and the runner crashed inside that driver at the start. The crash was not reproduced. This game has the same code, so it now passes over such a
+driver too: its own software renderer draws, and a note over the picture names the cause for 12 seconds. The setup says it as well.
+
+- Checked on Linux in a window: no driver at all, a software driver (lavapipe), the same asked for by name, and with a virtual controller plugged in. Each start ran 1,000 frames to its
+  end with the note, and the 10 captures are the same as with the software renderer chosen. `PS2_GPU_SOFTWARE_ADAPTER=1` still takes the software driver, for tests.
+- A real card (RTX 4000 SFF, Vulkan) is used as before: 16 captures of the first battle are the same as without the patch, and no note appears.
+- In the form from Enthusia the note never went away: its last moment was not counted, so it was put up again without end. A picture every 2 seconds showed it for 48 seconds. Corrected
+  here, it is gone after its 12 seconds, also when a controller's message or the F1 menu (open for 14 seconds) comes in between.
+- The package check now also starts the runner without choosing an API, as a player does. That passed here from the package's files on Linux without a driver, before the note was corrected.
+- The setup step that prepares the graphics card could not work on a Mac, because it asked for a Metal window without a screen. It no longer does.
+- Not checked: such a computer, Windows and a Mac with this version.
+
+**It is too slow to play like that.** In the first battle the whole program needs about 300 million processor cycles for a picture with the software renderer (E-cores of an
+i5-13500, 300 pictures). Two cores at 1.7 GHz have 3,400 million a second: at best 11 pictures a second instead of 60. This is counted in cycles, not measured on such a computer.
+
 ## Pedal pressure
 
 The game reads how hard Cross and Square are pressed. Each run held one pressure from the same moment: Cross for 88 frames in the first

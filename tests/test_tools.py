@@ -164,6 +164,14 @@ class Player(unittest.TestCase):
                     desktop.warm_card(Path(temp), command, "clang++")
                 self.assertIn("was not prepared", out.getvalue())
 
+    def test_the_setup_says_what_the_card_did(self):
+        card, end = "[gpu] A card (driver) on Vulkan", "[ee] stopped after 2 frames, 9830400 cycles: frame limit reached"
+        for lines, said in (((card, end), "Graphics card ready"), ((card,), "was not prepared"), ((card, "[gpu] 3 programs FAILED", end), "was not prepared"),
+                            (("[gs] WebGPU unavailable, using the software renderer", end), "too slow to play")):
+            with tempfile.TemporaryDirectory() as temp, contextlib.redirect_stdout(io.StringIO()) as out:
+                desktop.warm_card(Path(temp), [sys.executable, "-c", f"print({chr(10).join(lines)!r})"], "clang++")
+            self.assertIn(said, out.getvalue())
+
     def test_no_part_of_the_setup_outlives_it(self):
         part = "import subprocess,sys,time;subprocess.Popen([sys.executable,'-c','import time;time.sleep(60)']);print('up',flush=True);time.sleep(60)"
         setup = f"import sys;sys.path.insert(0,{str(ROOT / 'tools')!r});import together;together.run([sys.executable,'-c',{part!r}])"
