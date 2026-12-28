@@ -20,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))  # an isolated Python d
 import backend
 from build import EXE, ROOT
 import disc as discs
+import disc_report
 import linux_tools
 import together
 
@@ -146,6 +147,7 @@ def environment(slot, compiler, api="auto"):
     env = {k: v for k, v in os.environ.items() if not k.upper().startswith("PS2_")}
     env.update(PS2_EE_LIVE="0", PS2_VU_LIVE=str(slot / "vu"), PS2_VU_LIVE_DRAIN="1", PS2_VU_CXX=str(compiler),
                PS2_WHEEL_FFB="off", PS2_WINDOW_TITLE=TITLE, PS2_NO_LOG_COPY="1",
+               PS2_DISC_TYPE="cd",  # the game came on a CD and accepts nothing else
                PS2_FIELD_LINES="1", PS2_FIELD_MOTION="2")  # the game splits its text over two fields and moves in both; see docs/STATUS.md
     if api == "software":
         env["PS2_GS"] = "cpu"
@@ -235,7 +237,7 @@ def slot_for(base, elf):
     key = hashlib.sha256(elf)
     key.update(backend.revision().encode())
     key.update(subprocess.check_output([compiler, "--version"]))
-    for name in ("build.py", "disc.py", "desktop.py", "linux_tools.py", "entries.txt"):
+    for name in ("build.py", "disc.py", "desktop.py", "linux_tools.py", "entries.txt", "program.txt"):
         key.update((ROOT / "tools" / name).read_bytes())
     return base / key.hexdigest()[:20], compiler
 
@@ -245,13 +247,16 @@ def setup(args):
     try:
         source = discs.Disc(args.disc)
         serial, program, elf, _ = discs.identify(source)
-        discs.known(elf)
+        note = discs.known(elf)
     except ValueError as error:
+        disc_report.show(args.disc)  # says in the log which disc it was
         raise WrongDisc(error)
+    if note:
+        print(note, flush=True)
     if sys.platform == "linux":
         linux_tools.use(base)
     slot, compiler = slot_for(base, elf)
-    info = {"program": program, "video": discs.EDITIONS[serial]}
+    info = {"program": program, "video": discs.EDITIONS[serial], "quick": discs.quick_folder(elf)}
     image = args.disc
     if source.stride != 2048:  # raw CD sectors: kept once as a plain image, whatever the build
         image = base / f"{serial}-{hashlib.sha256(source.volume + elf).hexdigest()[:12]}.iso"
@@ -301,6 +306,8 @@ def setup(args):
 def play(args, slot, info, image, compiler):
     data = args.data_dir
     (data / "logs").mkdir(parents=True, exist_ok=True)
+    quick = data / info["quick"]
+    quick.mkdir(exist_ok=True)
     env = environment(slot, compiler, args.api)
     env.update(PS2_KEYS=str(data / "keys.ini"), PS2_PAD_PROFILE=args.controls, PS2_PAD_PEDAL_RANGE=PEDALS, PS2_PAD_LIST=str(PAD_LIST),
                PS2_PAD_EMPTY="0")  # this game never pauses for a lost controller, so it need not see an empty port; see docs/STATUS.md
@@ -314,7 +321,7 @@ def play(args, slot, info, image, compiler):
         env.update(PS2_AUTO_SCALE="0", PS2_SCALE="1", PS2_NO_VU_THREAD="1", PS2_HW_CHECK_THREADS="0", PS2_VU_LIVE_JOBS="1")
     elif args.scale:
         env.update(PS2_SCALE="2" if args.scale == "auto" else args.scale, PS2_AUTO_SCALE="1" if args.scale == "auto" else "0")
-    command = [*runner_command(slot, info, image), "--game-dir", str(data), "--quick-dir", str(data),
+    command = [*runner_command(slot, info, image), "--game-dir", str(data), "--quick-dir", str(quick),
                "--fullscreen" if args.fullscreen else "--window"]
     if not args.no_card:
         command += ["--memcard", str(data / CARD)]
