@@ -109,3 +109,4 @@ slow-seconds.patch
 start-hint.patch
 driving-keys.patch
 disc-type.patch
+fullscreen-guard.patch
