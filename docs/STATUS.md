@@ -8,9 +8,27 @@ First written on 23 December 2026, before the first release. Everything below wa
 | Item | Value |
 | --- | --- |
 | Boot program | `SLPS_201.85`, version 1.02, NTSC, 2,084,016 bytes, entry `0x00100008` |
-| Program SHA-256 | `83b38461cea7750f4fc9952cc72514d944319a342b8d70ec67caf28d6a8afe9c` |
-| Image SHA-256 | `1926b1c5fce96fb81c79f375e5eda03421bfa88d74727539bd63d3821bae7adb` (1,943,984,128 bytes) |
+| Program SHA-256 | `83b38461cea7750f4fc9952cc72514d944319a342b8d70ec67caf28d6a8afe9c` in the DVD copy all tests used; `85803eb5a14fff3647745f7ffb61120743bbd68d55c1390ff6d71c5962ed3e4f` with its two changes undone |
+| Original | one CD, 314,140 sectors of 2,352 bytes (738,857,280 bytes), SHA-1 `00354864962b2b24ffce8038cf334b49b45a4947`, after [Redump](http://redump.org/disc/45896/) |
+| DVD copy, SHA-256 | `1926b1c5fce96fb81c79f375e5eda03421bfa88d74727539bd63d3821bae7adb` (1,943,984,128 bytes) |
 | Contents | 55 files, one layer, 13 IRX modules plus `IOPRP242.IMG`, movies `WAN.PSS` and `WANCSEND.PSS`, no second program |
+
+**The original and the DVD copy** (for 1.0.1). The game came on a CD. The image used here was turned into a DVD image: a filler file
+`DUMMY.DAT`, the maker's name in the volume, and two words in the program's disc library. `sceCdMmode` always asks for a DVD
+(`0x131054`: `24100002` for `0080802D`), and `sceCdGetDiskType` always answers "a CD" (`0x1316F4`: `24020012` for `0200102D`). The CD's
+words are known from the same library in five other games. The setup knew only the changed program and refused the original.
+[disc.py](../tools/disc.py) now puts both words back before it compares. It also accepts a program in which at most 16 of 2,036
+blocks differ, and says so in the log, because the original's own checksum is not known to me; in another version nearly all blocks
+differ. The game's own code asks for a CD and accepts disc type `0x12`, so the drive now answers that
+([disc-type.patch](../patches/disc-type.patch)). It reads as fast as before, faster than a real CD drive.
+
+Tested with an image turned back from the DVD copy: 2,352-byte sectors, both words restored, no `DUMMY.DAT`, directories from sector 22
+and files from sector 26 on. With 150 empty sectors at the end that gives exactly the size Redump lists, so the files have their
+original lengths. From power-on into the first battle (9,000 frames) the CD, the DVD copy and version 1.0.0 give the same 30 pictures,
+the same sound and the same cycle count. Losing that battle, saving on a blank card, loading after a restart and saving again gives the
+same card byte for byte. **Not tested: an image of the original CD itself.** A quick save made with the DVD copy freezes the game when
+it runs from the CD, because the files lie elsewhere. Quick saves of the CD therefore have their own folder, `CD/states`; the memory
+card works with both.
 
 The image is complete: it covers its declared volume, no file is empty or cut off, and the last entry of `CDDATA.LOC`
 ends exactly at the end of `CDDATA.000`. It compresses to a small file because `DUMMY.DAT` (1.3 GB) is all zeros. There was no

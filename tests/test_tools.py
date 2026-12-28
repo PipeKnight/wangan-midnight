@@ -1,5 +1,7 @@
 """Checks of the disc reader and the player's options with made-up images. No game data."""
+import base64
 import contextlib
+import hashlib
 import io
 import json
 import os
@@ -11,6 +13,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 import zipfile
 import zlib
 
@@ -82,6 +85,42 @@ class Program(unittest.TestCase):
     def test_only_the_known_program_is_accepted(self):
         with self.assertRaisesRegex(ValueError, "another version"):
             disc.known(b"\x7fELF" + bytes(100))
+
+    def test_the_cd_its_dvd_copies_and_small_changes_are_one_version(self):
+        made = b"".join(struct.pack("<I", i * 2654435761 % 2**32) for i in range(2084016 // 4))  # a made-up program of the game's size
+        cd = disc.as_on_cd(made)
+        sums = b"".join(struct.pack("<I", zlib.crc32(cd[i:i + 1024])) for i in range(0, len(cd), 1024))
+        with tempfile.TemporaryDirectory() as temp:
+            (Path(temp) / "program.txt").write_text(base64.b64encode(sums).decode())
+            with mock.patch.multiple(disc, PROGRAM=hashlib.sha256(cd).hexdigest(), __file__=str(Path(temp) / "disc.py")):
+                self.assertIsNone(disc.known(cd))
+                dvd = bytearray(cd)
+                struct.pack_into("<I", dvd, 0x310D4, 0x24100002)
+                struct.pack_into("<I", dvd, 0x31774, 0x24020012)
+                self.assertIsNone(disc.known(bytes(dvd)))
+                self.assertEqual((disc.quick_folder(cd), disc.quick_folder(bytes(dvd))), ("CD", "."))  # a quick save fits only its own kind
+                dvd[0x100000] ^= 1
+                self.assertIn("0x100000", disc.known(bytes(dvd)))
+                for i in range(0, 17 * 5000, 5000):
+                    dvd[0x120000 + i] ^= 1
+                for other in (bytes(dvd), cd[4:] + bytes(4), cd + bytes(2048)):  # changed in many places, moved, longer
+                    with self.assertRaisesRegex(ValueError, "another version"):
+                        disc.known(other)
+
+    def test_a_refused_disc_is_described(self):
+        import disc_report
+        with tempfile.TemporaryDirectory(prefix="private name ") as temp:
+            path = Path(temp) / "game.bin"
+            elf = b"\x7fELF" + struct.pack("<2I", 0x12345678, 0x0F0F0F0F)
+            path.write_bytes(b"".join(b"\xAA" * 24 + s + b"\xBB" * 280 for s in sectors(elf=elf)))
+            said = "\n".join(disc_report.lines(path))
+            for part in ("sectors of 2352 bytes, data at 24", "SLPS_201.85;1, version 1.01", hashlib.sha256(elf).hexdigest(),
+                         f"CRC {0x464C457F ^ 0x12345678 ^ 0x0F0F0F0F:08X}", hashlib.sha1(path.read_bytes()).hexdigest()):
+                self.assertIn(part, said)
+            self.assertNotIn("private", said)
+            for name, data in (("empty", b""), ("other", b"MComprHD" + bytes(100)), ("cut", path.read_bytes()[:2352 * 19])):
+                (Path(temp) / name).write_bytes(data)
+                self.assertIn("image MD5", disc_report.lines(Path(temp) / name)[-1])
 
 
 class Player(unittest.TestCase):

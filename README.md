@@ -3,7 +3,7 @@
 ## Building with ps2nr
 
 This checkout uses [PipeKnight/ps2nr](https://github.com/PipeKnight/ps2nr)
-at `66b45270e204a3ab83f134ead6c286b1915c12f9`. Clone it beside this repository or set
+at `f21f4eeb92ad69e3941519c20e6b2a3a8d07b853`. Clone it beside this repository or set
 `PIPEKNIGHT_PS2_SOURCE` to the checkout. Setup exports the game profile and verifies its
 SHA-256 offline. `patches/` records the original changes; the ps2nr profile replaces
 that patch series. The migration is still undergoing gameplay and platform checks.
@@ -18,10 +18,10 @@ An independent port of *Wangan Midnight* (湾岸ミッドナイト, Genki, 2002)
 computer from your own disc and runs it in a window. It works with the Japanese disc `SLPS-20185`, version 1.02, only. The game's
 menus are in Japanese.
 
-The current version is [1.0.0](docs/RELEASE-1.0.0.md). Its files are on the [Releases](https://github.com/PipeKnight/wangan-midnight/releases) page.
+The current version is [1.0.1](docs/RELEASE-1.0.1.md). Its files are on the [Releases](https://github.com/PipeKnight/wangan-midnight/releases) page.
 **Nobody has played the port by hand yet**; the table below says what was tested and how.
 
-No game data is included. You need an image of your own disc: `.iso`, or `.bin` with raw CD sectors.
+No game data is included. You need an image of your own disc, which is a CD: `.bin` with raw sectors, or `.iso`.
 
 ## What works, and what nobody has tested
 
