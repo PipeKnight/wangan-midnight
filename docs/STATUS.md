@@ -356,6 +356,11 @@ tools already in place. It then ran the game for 1,500 frames with the software 
 package's start command with the profile's arguments ran 3,000 frames in a window on an RTX 4000 SFF. In 468 looks at the list of windows there was only the game's. Not tested:
 RecompLauncher itself, the game on a real Windows PC, and the start on a Mac.
 
+**Full screen on X11 without a window manager** (after 1.0.1; [fullscreen-guard.patch](../patches/fullscreen-guard.patch) from my Enthusia port).
+On a bare X server SDL reports the size of the display while the window keeps its own, so the published 1.0.1 shows only a part of the
+picture there. On a 1600x1200 screen its window stayed at 960x720; with the patch it is 1600x1200 and the picture is whole. Under
+openbox both fill the screen. The patch is not in a release yet.
+
 **A computer without a usable graphics card** (for 1.0.0; [no-software-card.patch](../patches/no-software-card.patch) from my Enthusia port, 1cda224, with the correction for Macs
 in e49ca32 and one of my own, below). Where a graphics chip has neither Direct3D 12 nor Vulkan, Windows offers only Microsoft's Basic Render Driver, a graphics card that a program only plays. A player of
 Enthusia had such a computer, and the runner crashed inside that driver at the start. The crash was not reproduced. This game has the same code, so it now passes over such a
