@@ -26,7 +26,8 @@ Tested with an image turned back from the DVD copy: 2,352-byte sectors, both wor
 and files from sector 26 on. With 150 empty sectors at the end that gives exactly the size Redump lists, so the files have their
 original lengths. From power-on into the first battle (9,000 frames) the CD, the DVD copy and version 1.0.0 give the same 30 pictures,
 the same sound and the same cycle count. Losing that battle, saving on a blank card, loading after a restart and saving again gives the
-same card byte for byte. **Not tested: an image of the original CD itself.** A quick save made with the DVD copy freezes the game when
+same card byte for byte. On 28 December 2026 a player set 1.0.1 up from their original CD
+and reported that it compiles and runs well (SteamOS, Ryzen Z1 Extreme). I have no such image myself. A quick save made with the DVD copy freezes the game when
 it runs from the CD, because the files lie elsewhere. Quick saves of the CD therefore have their own folder, `CD/states`; the memory
 card works with both.
 
@@ -267,7 +268,7 @@ that is no image and another game, whose sums it wrote into the log. It did a fr
 the keys and the quick saves, loaded a quick save of 1.0.0, found the progress on the card and removed the old build. With both images the first battle has
 the pictures, the sound and the cycle count of 1.0.0; a card saved with the CD, read after a restart and saved again is the card of 1.0.0
 byte for byte. Under Wine the Windows EXE knew both images, refused another game and began the setup; I stopped it there. The tarball, the
-ZIP and the Mac app hold the same files. Not tried: an image of the original CD itself, a real Windows PC and a Mac with a disc.
+ZIP and the Mac app hold the same files. Not tried by me: an image of the original CD itself (a player did, see above), a real Windows PC and a Mac with a disc.
 
 The published 0.1.3 (119379c) went through its trial on 26 December 2026, on a shared server. The AppImage refused a cut-off image and a file that is no
 image. Over a data folder of 0.1.2, with a card holding the won fourth mission, a quick save and a changed key, the setup took 5 1/2 minutes, fetched no
