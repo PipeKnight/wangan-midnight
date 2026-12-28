@@ -14,8 +14,8 @@
 | Time Attack | One full C1 lap, 5'06"890, kept in the records after a restart |
 | Mission mode | First four missions won, each kept by the card after a restart. The fifth runs up to its battle |
 | Classic pad, racing triggers, wheels, force feedback | Virtual controllers pass the runtime's test, also one without a known layout (1.0.0). Real ones open (`LGDEV.IRX` suggests a Logitech wheel driver) |
-| Packages for Windows, Linux and macOS | v0.1.3 is published. Its Linux AppImage set the game up from the real disc over 0.1.2 with its card, quick save and keys, and started it; the same files did a fresh setup without the system's build tools. The Windows EXE accepts the real disc under Wine and begins the setup; the one of 0.1.4-dev did a whole setup there and started the game. macOS: built without game data only |
-| RecompLauncher | Card on 26 December 2026: 3 of 4 features for the published version. [The fourth](LAUNCHER.md), Straight to Game, is claimed from 1.0.0. The features were tried with the Linux AppImage, without the launcher |
+| Packages for Windows, Linux and macOS | v1.0.1 is published (28 December 2026). Its Linux AppImage set the game up from the DVD copy and from the turned-back CD image, and over 1.0.0 with its card, quick saves and keys. The Windows EXE began the setup under Wine with both images. [Details](STATUS.md). Open: an image of the original CD itself, a real Windows PC and a Mac with a disc |
+| RecompLauncher | Card on 26 December 2026: 3 of 4 features for 0.1.3. The card of 1.0.1 has not been looked at yet. [The fourth](LAUNCHER.md), Straight to Game, is claimed from 1.0.0. The features were tried with the Linux AppImage, without the launcher |
 
 ## Route (absolute frames, unformatted card)
 
