@@ -157,12 +157,30 @@ class Player(unittest.TestCase):
             self.assertTrue("a step" in text and "Error: a reason" in text and str(path) in out.getvalue(), text)
             self.assertNotIn(str(Path.home()), text)
 
+    def test_programs_that_cannot_be_prepared_do_not_stop_the_setup(self):
+        with tempfile.TemporaryDirectory() as temp:
+            for command in ([str(Path(temp) / "missing")], [sys.executable, "-c", "raise SystemExit(3)"]):
+                (Path(temp) / "vu").mkdir(exist_ok=True)
+                (Path(temp) / "vu/half.so").write_text("half")
+                with contextlib.redirect_stdout(io.StringIO()) as out:
+                    self.assertFalse(desktop.prepare_programs(Path(temp), command, "clang++"))
+                self.assertIn("The setup goes on", out.getvalue())
+                self.assertEqual(list((Path(temp) / "vu").iterdir()), [])
+
     def test_a_card_that_cannot_be_prepared_does_not_stop_the_setup(self):
         with tempfile.TemporaryDirectory() as temp:
             for command in ([str(Path(temp) / "missing")], [sys.executable, "-c", "raise SystemExit(3)"], [sys.executable, "-c", "print('no card')"]):
                 with contextlib.redirect_stdout(io.StringIO()) as out:
                     desktop.warm_card(Path(temp), command, "clang++")
                 self.assertIn("was not prepared", out.getvalue())
+
+    def test_the_setup_says_what_the_card_did(self):
+        card, end = "[gpu] A card (driver) on Vulkan", "[ee] stopped after 2 frames, 9830400 cycles: frame limit reached"
+        for lines, said in (((card, end), "Graphics card ready"), ((card,), "was not prepared"), ((card, "[gpu] 3 programs FAILED", end), "was not prepared"),
+                            (("[gs] WebGPU unavailable, using the software renderer", end), "too slow to play")):
+            with tempfile.TemporaryDirectory() as temp, contextlib.redirect_stdout(io.StringIO()) as out:
+                desktop.warm_card(Path(temp), [sys.executable, "-c", f"print({chr(10).join(lines)!r})"], "clang++")
+            self.assertIn(said, out.getvalue())
 
     def test_no_part_of_the_setup_outlives_it(self):
         part = "import subprocess,sys,time;subprocess.Popen([sys.executable,'-c','import time;time.sleep(60)']);print('up',flush=True);time.sleep(60)"
