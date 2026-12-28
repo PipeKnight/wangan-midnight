@@ -261,6 +261,14 @@ instructions. It took 8 minutes with four compile jobs on a shared server and ne
 power-on with a blank card into the first battle (`tests/prepare.route`) and compiles the 55 vector programs used on the way; the next start
 loaded all 55. The first mission needs at least two more and stage 5 one more, which are compiled during play.
 
+The published 1.0.1 (c242b92) went through its trial on 28 December 2026, on a shared server. The AppImage refused a cut-off image, a file
+that is no image and another game, whose sums it wrote into the log. It did a fresh setup from the DVD copy and one from the
+[turned-back CD image](#disc), started from both, and took every launcher setting. Over the published 1.0.0 it rebuilt the game in about five minutes, kept the card,
+the keys and the quick saves, loaded a quick save of 1.0.0, found the progress on the card and removed the old build. With both images the first battle has
+the pictures, the sound and the cycle count of 1.0.0; a card saved with the CD, read after a restart and saved again is the card of 1.0.0
+byte for byte. Under Wine the Windows EXE knew both images, refused another game and began the setup; I stopped it there. The tarball, the
+ZIP and the Mac app hold the same files. Not tried: an image of the original CD itself, a real Windows PC and a Mac with a disc.
+
 The published 0.1.3 (119379c) went through its trial on 26 December 2026, on a shared server. The AppImage refused a cut-off image and a file that is no
 image. Over a data folder of 0.1.2, with a card holding the won fourth mission, a quick save and a changed key, the setup took 5 1/2 minutes, fetched no
 build tools and removed the former build. Card, quick save and keys stayed byte for byte the same, F8 loaded the quick save, and the fifth mission was
