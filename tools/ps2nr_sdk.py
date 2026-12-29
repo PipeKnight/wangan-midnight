@@ -8,8 +8,8 @@ import tempfile
 import zipfile
 
 GAME = "wangan-midnight"
-REV = "fd98b75f94fbc606dd4e80458d8daa487cb9301f"
-SHA256 = "40e58b37ec1f328a93a22b675bb3d44af3ff53f3a320147c9da5742a72fd23de"
+REV = "4814ac0986bfa44f2387a50639f03c59c9d61b11"
+SHA256 = "945a2f0892fbb871a3b93acb3583736ee0d149ada133af5f1b7eee943ef19a71"
 ROOT = Path(__file__).resolve().parents[1]
 NAME = f"ps2-native-recomp-{REV}"
 
