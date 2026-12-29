@@ -42,6 +42,17 @@ The gears are automatic unless you choose otherwise in the game. The quick menu 
 
 ### What I tested
 
+**With the finished files of this version:**
+
+- **Setup:** from the DVD copy and from my image of the original CD, on Linux. The game starts from both.
+- **Update over 1.0.1:** memory card, keys and quick saves were unchanged after the setup, and a quick save of the old version loads. One of 1.0.0 goes on with the same pictures.
+- **Pictures and sound:** from power-on into the first battle the 30 pictures I compared and the whole sound are the same as in 1.0.1, with both images.
+- **Memory card:** format, save, restart, load and save again, with the CD image: the card is the same byte for byte as with 1.0.0.
+- **Settings:** one start with every choice of every setting that RecompLauncher offers.
+- **The Windows program** under Wine: it accepts both images, refuses wrong files and begins the setup.
+
+**Shortly before, with the same change:**
+
 - **The start on Windows:** the same start, with an input that cannot be used, fails with the old program and works with the new one. I tried that on Windows 11 with a stand-in for the game, not through RecompLauncher itself.
 - **Full screen without a window manager:** seen on a simulated screen, beside 1.0.1: the picture is whole now.
 - **The older shader compiler:** the change is not tested on such a computer.
@@ -57,7 +68,6 @@ The gears are automatic unless you choose otherwise in the game. The quick menu 
 - **Story:** the first scenario from name entry through stages 1 to 7 and both battles of the final stage, each won, up to the end of the staff roll. I drove it in parts, each continued from a saved state.
 - **Mission mode:** the first four missions, each won and kept by the memory card after a restart. The fifth starts.
 - **Time Attack:** a full lap of the C1, with the record still there after a restart.
-- **Memory card:** format, save, restart, load and overwrite.
 
 The packages for all three systems are built and checked on GitHub's machines without game data. The story, the missions and the lap were driven with earlier builds of this port, not with these packages.
 
