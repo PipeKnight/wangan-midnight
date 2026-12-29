@@ -140,8 +140,8 @@ diff --git a/host/window.cpp b/host/window.cpp
  
 +#include "full_screen.hpp"
  #include "keymap.hpp"
- #include "quickmenu.hpp"
- #include "ps2/mix_headroom.hpp"
+ #include "pad_guess.hpp"
+ #include "pad_ports.hpp"
 @@ -1003,8 +1004,7 @@ void cycle_look(int step = 1) {
  // --- the quick menu ---
  
