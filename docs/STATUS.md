@@ -357,6 +357,12 @@ tools already in place. It then ran the game for 1,500 frames with the software 
 package's start command with the profile's arguments ran 3,000 frames in a window on an RTX 4000 SFF. In 468 looks at the list of windows there was only the game's. Not tested:
 RecompLauncher itself, the game on a real Windows PC, and the start on a Mac.
 
+**The game did not start on Windows: "[WinError 50] The request is not supported"** (after 1.0.1). RecompLauncher starts the finished game with `--direct`. The EXE
+then closes its own empty console, but the number of that console's input stayed behind and went on to Python, which copies the input for every program whose output it
+redirects. A player reported it for two of my other ports. Now the EXE hands on an empty input, and every start in the tools names one as well. The fix comes
+from my Kaido Battle 2 port. On Windows 11, without game data, `tests/windows_launcher.py` and `tests/test_stale_input.py` fail with the old program and tools and pass now.
+On that computer the old program failed when its own input was unusable (error 6). RecompLauncher itself was not run.
+
 **Full screen on X11 without a window manager** (after 1.0.1; [fullscreen-guard.patch](../patches/fullscreen-guard.patch) from my Enthusia port).
 On a bare X server SDL reports the size of the display while the window keeps its own, so the published 1.0.1 shows only a part of the
 picture there. On a 1600x1200 screen its window stayed at 960x720; with the patch it is 1600x1200 and the picture is whole. Under
