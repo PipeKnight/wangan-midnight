@@ -366,7 +366,11 @@ On that computer the old program failed when its own input was unusable (error 6
 **Full screen on X11 without a window manager** (after 1.0.1; [fullscreen-guard.patch](../patches/fullscreen-guard.patch) from my Enthusia port).
 On a bare X server SDL reports the size of the display while the window keeps its own, so the published 1.0.1 shows only a part of the
 picture there. On a 1600x1200 screen its window stayed at 960x720; with the patch it is 1600x1200 and the picture is whole. Under
-openbox both fill the screen. The patch is not in a release yet.
+openbox both fill the screen. New in 1.0.2.
+
+**A crash when the X server goes away** (29 December 2026, not fixed). If the X server is killed while the game runs, the X library ends the program at once, and the threads
+that still run reach for memory that is gone: the log shows a crash in the sound or the vector thread. The published 1.0.1 does the same, at the same place. Closing the
+game normally ends cleanly, in full screen, in a window and without a sound driver.
 
 **A computer without a usable graphics card** (for 1.0.0; [no-software-card.patch](../patches/no-software-card.patch) from my Enthusia port, 1cda224, with the correction for Macs
 in e49ca32 and one of my own, below). Where a graphics chip has neither Direct3D 12 nor Vulkan, Windows offers only Microsoft's Basic Render Driver, a graphics card that a program only plays. A player of

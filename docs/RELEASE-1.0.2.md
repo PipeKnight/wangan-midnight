@@ -43,6 +43,7 @@ The gears are automatic unless you choose otherwise in the game. The quick menu 
 ### What I tested
 
 - **The start on Windows:** the same start, with an input that cannot be used, fails with the old program and works with the new one. I tried that on Windows 11 with a stand-in for the game, not through RecompLauncher itself.
+- **Full screen without a window manager:** seen on a simulated screen, beside 1.0.1: the picture is whole now.
 - **The older shader compiler:** the change is not tested on such a computer.
 
 **With 1.0.1 and earlier:**
