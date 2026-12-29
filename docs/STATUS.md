@@ -262,7 +262,7 @@ instructions. It took 8 minutes with four compile jobs on a shared server and ne
 power-on with a blank card into the first battle (`tests/prepare.route`) and compiles the 55 vector programs used on the way; the next start
 loaded all 55. The first mission needs at least two more and stage 5 one more, which are compiled during play.
 
-The finished 1.0.2 (9b71ffb) went through its trial on 29 December 2026, on a shared server. The AppImage did a fresh setup from the DVD copy and one from the
+The published 1.0.2 (9b71ffb) went through its trial on 29 December 2026, on a shared server. The AppImage did a fresh setup from the DVD copy and one from the
 [turned-back CD image](#disc), started from both, refused wrong files and took every launcher setting. Over the published 1.0.1 it kept the card, the keys and the quick
 saves and loaded a quick save. From power-on into the first battle (9,000 frames) the 30 captures, the whole sound (28.7 MB) and the cycle count are those of 1.0.1 with
 both images; 1.0.1 ran twice as a control. A card saved with the CD, read after a restart and saved again is the card of 1.0.0 byte for byte. A quick save
