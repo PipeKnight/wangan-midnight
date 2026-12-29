@@ -41,9 +41,9 @@ def started(command, **options):
     """subprocess.Popen for a part of the setup. Leaving the block early, also by Ctrl+C, ends the part."""
     if os.name == "nt":
         windows_job()
-        part = subprocess.Popen(command, **options)
+        part = subprocess.Popen(command, stdin=subprocess.DEVNULL, **options)
     else:
-        part = subprocess.Popen([sys.executable, "-I", "-S", "-B", "-c", WATCH, str(os.getpid()), *map(str, command)], start_new_session=True, **options)
+        part = subprocess.Popen([sys.executable, "-I", "-S", "-B", "-c", WATCH, str(os.getpid()), *map(str, command)], start_new_session=True, stdin=subprocess.DEVNULL, **options)
     try:
         yield part
     finally:
