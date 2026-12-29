@@ -229,6 +229,17 @@ def runner_command(slot, info, image):
     return [str(slot / RUNNER), str(slot / "game" / info["program"]), "--disc", str(image), info["video"]]
 
 
+def compiler_version(compiler):
+    return subprocess.check_output([compiler, "--version"], stdin=subprocess.DEVNULL)
+
+
+def start_game(command, env, folder, log):
+    # A launcher without a console can leave an unusable number as our standard input. Windows then refuses every start
+    # that redirects its output (WinError 50 or 6), so every start here names its input.
+    with log.open("wb") as stream:
+        return subprocess.run(command, env=env, cwd=folder, stdin=subprocess.DEVNULL, stdout=stream, stderr=subprocess.STDOUT).returncode
+
+
 def slot_for(base, elf):
     """The folder of the build that belongs to this game, this version and this compiler; None without a compiler."""
     compiler = shutil.which(os.environ.get("CXX", "clang++"))
@@ -236,7 +247,7 @@ def slot_for(base, elf):
         return None, None
     key = hashlib.sha256(elf)
     key.update(backend.revision().encode())
-    key.update(subprocess.check_output([compiler, "--version"]))
+    key.update(compiler_version(compiler))
     for name in ("build.py", "disc.py", "desktop.py", "linux_tools.py", "entries.txt", "program.txt"):
         key.update((ROOT / "tools" / name).read_bytes())
     return base / key.hexdigest()[:20], compiler
@@ -329,8 +340,7 @@ def play(args, slot, info, image, compiler):
         command += ["--frames", str(args.frames), "--no-record"]
     log = data / "logs" / (time.strftime("%Y%m%d-%H%M%S") + f"-{os.getpid()}.log")
     print(f"Session log: {log}", flush=True)
-    with log.open("wb") as stream:
-        code = subprocess.run(command, env=env, cwd=data, stdout=stream, stderr=subprocess.STDOUT).returncode
+    code = start_game(command, env, data, log)
     if code:
         raise RuntimeError(f"The game ended with an error ({code}); see {log}")
 
