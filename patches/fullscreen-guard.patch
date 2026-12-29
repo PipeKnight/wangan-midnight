@@ -6,9 +6,10 @@ display: at the start, when switching while the game runs, and on the way back. 
 time. Windows, macOS, Wayland and X11 with a window manager are left alone. PS2_FULLSCREEN_GUARD=0 turns it off. Test: ps2fullscreentest.
 
 diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 409adb5..4e7c576 100644
 --- a/CMakeLists.txt
 +++ b/CMakeLists.txt
-@@ -815,6 +815,9 @@ if(PS2_GENERATED)
+@@ -794,6 +794,9 @@ if(PS2_GENERATED)
              # and stderr back: a pipe or file of the parent as it is, else the console of the parent, else NUL.
              set_target_properties(ps2run PROPERTIES WIN32_EXECUTABLE ON)
          endif()
@@ -20,6 +21,7 @@ diff --git a/CMakeLists.txt b/CMakeLists.txt
          target_compile_definitions(ps2padtest PRIVATE TT_PAD_TEST)
 diff --git a/host/full_screen.hpp b/host/full_screen.hpp
 new file mode 100644
+index 0000000..5529fdc
 --- /dev/null
 +++ b/host/full_screen.hpp
 @@ -0,0 +1,108 @@
@@ -132,17 +134,18 @@ new file mode 100644
 +
 +}  // namespace fullscreen
 diff --git a/host/window.cpp b/host/window.cpp
+index fa0980a..e79ad45 100644
 --- a/host/window.cpp
 +++ b/host/window.cpp
-@@ -48,6 +48,7 @@
+@@ -50,6 +50,7 @@
  #include <thread>
  #include <vector>
  
 +#include "full_screen.hpp"
  #include "keymap.hpp"
- #include "quickmenu.hpp"
- #include "ps2/mix_headroom.hpp"
-@@ -1003,8 +1004,7 @@ void cycle_look(int step = 1) {
+ #include "pad_guess.hpp"
+ #include "pad_ports.hpp"
+@@ -1101,8 +1102,7 @@ void cycle_look(int step = 1) {
  // --- the quick menu ---
  
  void toggle_fullscreen() {
@@ -152,7 +155,7 @@ diff --git a/host/window.cpp b/host/window.cpp
  }
  
  void window_pixels(int &w, int &h) {
-@@ -1036,7 +1036,7 @@ void menu_paint(bool show_again = true) {
+@@ -1134,7 +1134,7 @@ void menu_paint(bool show_again = true) {
          v.sharp_next = g_sharp_next;
          v.sharp_locked = g_sharp_locked;
          v.headroom_db = g_keys.headroom_db;
@@ -161,7 +164,7 @@ diff --git a/host/window.cpp b/host/window.cpp
          if (g_menu.on_keys_page()) {
              for (int a = 0; a < keymap::kChangeableCount; ++a) v.key_rows.push_back({keymap::action_label(a), keymap::keys_text(g_keys, a)});
              if (g_menu.on_pad_page()) {
-@@ -2256,7 +2256,8 @@ bool open_window(bool fullscreen) {
+@@ -2411,7 +2411,8 @@ bool open_window(bool fullscreen) {
      if (!g_sharp_locked && g_keys.sharp_2d >= 0) ps2::os::set_env("PS2_SHARP_2D", std::to_string(g_keys.sharp_2d));
      g_sharp_now = ps2::os::env("PS2_SHARP_2D").empty() ? 1 : std::clamp(std::atoi(ps2::os::env("PS2_SHARP_2D").c_str()), 0, 2);
      g_sharp_next = g_sharp_locked ? g_sharp_now : (g_keys.sharp_2d >= 0 ? g_keys.sharp_2d : g_sharp_now);
@@ -171,7 +174,7 @@ diff --git a/host/window.cpp b/host/window.cpp
  #ifdef __APPLE__
      if (!std::getenv("PS2_SDL_RENDERER")) flags |= SDL_WINDOW_METAL;
  #endif
-@@ -2278,6 +2279,7 @@ bool open_window(bool fullscreen) {
+@@ -2433,6 +2434,7 @@ bool open_window(bool fullscreen) {
      }
      g_window = SDL_CreateWindow(initial_title.c_str(), SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, width, height, flags);
      if (g_window) {
@@ -181,6 +184,7 @@ diff --git a/host/window.cpp b/host/window.cpp
          std::fprintf(stderr, "[video] requested %dx%d, SDL %dx%d, %s\n", width, height, actual_w, actual_h,
 diff --git a/tests/full_screen.cpp b/tests/full_screen.cpp
 new file mode 100644
+index 0000000..5a7adaf
 --- /dev/null
 +++ b/tests/full_screen.cpp
 @@ -0,0 +1,69 @@
