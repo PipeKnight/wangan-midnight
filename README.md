@@ -4,7 +4,7 @@ An independent port of *Wangan Midnight* (湾岸ミッドナイト, Genki, 2002)
 computer from your own disc and runs it in a window. It works with the Japanese disc `SLPS-20185`, version 1.02, only. The game's
 menus are in Japanese.
 
-The current version is [1.0.1](docs/RELEASE-1.0.1.md). Its files are on the [Releases](https://github.com/PipeKnight/wangan-midnight/releases) page.
+The current version is [1.0.2](docs/RELEASE-1.0.2.md). Its files are on the [Releases](https://github.com/PipeKnight/wangan-midnight/releases) page.
 **Nobody has played the port by hand yet**; the table below says what was tested and how.
 
 No game data is included. You need an image of your own disc, which is a CD: `.bin` with raw sectors, or `.iso`.
