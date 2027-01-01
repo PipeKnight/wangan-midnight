@@ -221,6 +221,72 @@ class Player(unittest.TestCase):
                 desktop.warm_card(Path(temp), [sys.executable, "-c", f"print({chr(10).join(lines)!r})"], "clang++")
             self.assertIn(said, out.getvalue())
 
+    def unseen_race(self, pictures, stops):
+        """warm() with a runner and a clock that are made up: a picture every 100 seconds, no line in the log before the end. Returns the seconds that passed."""
+        clock = [0]
+
+        class Part:
+            returncode = None
+
+            def __init__(self, command, stream):
+                self.log, self.began = stream, clock[0]
+                self.frames = command[command.index("--frames") + 1]
+                self.folder = Path(command[command.index("--frames-dir") + 1]) if "--frames-dir" in command else None
+
+            def poll(self):
+                return self.returncode
+
+            def wait(self, seconds=None):
+                clock[0] += 1
+                done, rest = divmod(clock[0] - self.began, 100)
+                if self.folder and done <= pictures:
+                    if not rest:
+                        (self.folder / f"frame_{done * 20:06d}.ppm").write_text("")
+                elif not (self.folder and stops):
+                    self.log.write(b"[vu-live +0.0s] loaded 1 compiled vector programs from 1 files in vu\n" if self.folder is None else
+                                   b"[vu-live +9.1s] 1 new vector programs compiled in 9.0 s (1 with jump targets; generate 0.4, compile 8.1, link 0.5), switched in\n")
+                    self.log.write(f"[ee] stopped after {self.frames} frames, 5 cycles: frame limit reached\n".encode())
+                    self.log.flush()
+                    self.returncode = 0
+                    return 0
+                if clock[0] > 50000:
+                    raise AssertionError("nobody ends it")
+                raise subprocess.TimeoutExpired("runner", seconds)
+
+        @contextlib.contextmanager
+        def started(command, stdout, **options):
+            yield Part(command, stdout)
+
+        with tempfile.TemporaryDirectory() as temp, mock.patch.object(desktop.together, "started", started), \
+                mock.patch.object(desktop.time, "monotonic", lambda: clock[0]), mock.patch.object(desktop, "ROUTES", {"prepare": 9000}), \
+                contextlib.redirect_stdout(io.StringIO()):
+            try:
+                desktop.warm(Path(temp), ["runner"], "clang++")
+            except subprocess.TimeoutExpired:
+                return clock[0], "ended"
+        return clock[0], "ready"
+
+    def test_pictures_count_as_progress(self):
+        seconds, how = self.unseen_race(73, False)  # a race of more than two hours
+        self.assertEqual(how, "ready")
+        self.assertGreater(seconds, 7300)
+        seconds, how = self.unseen_race(50, True)  # it stands still after 5,000 seconds, and an hour later it is ended
+        self.assertEqual(how, "ended")
+        self.assertTrue(8600 <= seconds <= 8602, seconds)
+
+    def test_a_line_in_the_log_counts_as_progress(self):
+        talks = "import time\nfor n in range(6):\n print(n, flush=True)\n time.sleep(0.7)"  # four seconds, and never two of them without a line
+        with tempfile.TemporaryDirectory() as temp, (Path(temp) / "log").open("wb") as log:
+            desktop.watch([sys.executable, "-c", talks], None, log, timeout=3)
+            self.assertEqual((Path(temp) / "log").read_bytes().split(), [b"0", b"1", b"2", b"3", b"4", b"5"])
+
+    def test_an_unseen_run_that_never_ends_is_stopped(self):
+        with tempfile.TemporaryDirectory() as temp, (Path(temp) / "log").open("wb") as log:
+            start = time.monotonic()
+            with self.assertRaises(subprocess.TimeoutExpired):
+                desktop.watch([sys.executable, "-c", "import time; time.sleep(60)"], None, log, lambda: None, timeout=1)
+            self.assertLess(time.monotonic() - start, 20)
+
     def test_no_part_of_the_setup_outlives_it(self):
         part = "import subprocess,sys,time;subprocess.Popen([sys.executable,'-c','import time;time.sleep(60)']);print('up',flush=True);time.sleep(60)"
         setup = f"import sys;sys.path.insert(0,{str(ROOT / 'tools')!r});import together;together.run([sys.executable,'-c',{part!r}])"

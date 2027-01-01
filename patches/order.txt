@@ -111,3 +111,5 @@ driving-keys.patch
 disc-type.patch
 fullscreen-guard.patch
 disc-beside.patch
+f1-display-settings.patch
+auto-compiling.patch

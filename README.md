@@ -54,7 +54,9 @@ Later starts go straight to the game. A new version builds the game once more an
 
 - **Keyboard:** W or Space accelerates, S brakes, A and D or the arrow keys steer, Q and E change gear, B is the reverse gear, C changes the view and Escape pauses. In the menus the arrow keys
   move, Enter chooses and C goes back. These keys are new in 1.0.0; a `keys.ini` with changed keys stays as it is.
-- **F1**, or Select and Start together, opens the menu: quick saves, picture, resolution, keys, quit.
+- **F1**, or Select and Start together, opens the menu: quick saves, picture, resolution, display settings, keys, quit.
+- **Display settings** in F1 holds full screen, window size, VSync, less input lag and the pictures a second. A change counts at once and is kept in `keys.ini`. With VSync off a picture does not wait for the screen, so it may tear. *Less input lag*
+  lets no picture wait to be drawn; it can cost speed on slow PCs. Until you choose, the game runs as before. `--vsync on` or `off` and `--size` at the start win over the page.
 - Controllers are known by their model, many of them through the community's list. One that is not known joins when you press a button on it. If its buttons are in the wrong places, F1, Change keys
   swaps them. If a pad has an X-input mode, that one is always known.
 - `--controls racing-triggers` puts accelerator and brake on the triggers and leaves the buttons free.

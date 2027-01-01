@@ -3,6 +3,7 @@
 The first start (or --prepare) translates and compiles the game, then plays the start of a race unseen so that every vector program is
 compiled before the player needs it. Later starts verify the files and go straight to the game."""
 import argparse
+import contextlib
 from contextlib import contextmanager
 import hashlib
 import json
@@ -30,6 +31,7 @@ CARD = "WanganMidnight.ps2"
 LIB = ".dll" if os.name == "nt" else ".dylib" if sys.platform == "darwin" else ".so"
 # From power-on with a blank card through name entry into the first battle of the story.
 ROUTES = {"prepare": 9000}
+QUIET = 5  # seconds without news before the setup reports the next step that is done
 # Pressures between which the game goes from no reaction to full throttle, then the same for the brake, measured with tools/pilot.py
 # (docs/STATUS.md). The analog triggers are spread over them, so that their whole travel counts.
 PEDALS = "20-60,8-128"
@@ -156,6 +158,33 @@ def environment(slot, compiler, api="auto"):
     return env
 
 
+def watch(command, env, stream, look=lambda: None, timeout=3600):
+    """together.run() that calls look() once a second while the program runs. However long that takes, it may go on as long as something moves: what look()
+    returns, or the size of the log. After `timeout` seconds without either it is ended. Only the seconds spent here count, not those of a sleeping computer."""
+    with together.started(command, env=env, stdout=stream, stderr=subprocess.STDOUT) as part:
+        seen, still = None, 0
+        while part.poll() is None:
+            now = look(), os.fstat(stream.fileno()).st_size
+            seen, still = now, 0 if now != seen else still
+            try:
+                part.wait(1)
+            except subprocess.TimeoutExpired:
+                still += 1
+                if still >= timeout:
+                    raise
+    if part.returncode:
+        raise subprocess.CalledProcessError(part.returncode, command[0])
+
+
+def picture_reached(folder):
+    """How far an unseen race is: the number of the last picture that the game wrote. The ones before it are deleted."""
+    done = sorted((int(re.sub(r"\D", "", file.stem)), file) for file in folder.glob("*.ppm"))
+    for _, file in done[:-1]:  # the last one can still be open
+        with contextlib.suppress(OSError):
+            file.unlink()
+    return done[-1][0] if done else 0
+
+
 def warm(slot, command, compiler):
     """Compile the vector programs. The software renderer draws only now and then, so no graphics card is needed."""
     (slot / "vu").mkdir(exist_ok=True)
@@ -173,10 +202,20 @@ def warm(slot, command, compiler):
                     presses += ["--axis" if step.count(":") == 3 else "--press", step]
         with tempfile.TemporaryDirectory(dir=slot) as temp:
             log = slot / f"warm-{name}.log"
+            reached, news = 0, time.monotonic()
+
+            def look():  # minutes pass here on a slow computer; without a sign of life they look like a hang. Returns what moves, for watch()
+                nonlocal reached, news
+                picture = max(reached, picture_reached(Path(temp)))
+                if picture > reached and time.monotonic() - news >= QUIET:
+                    progress(part + 0.23 / len(ROUTES) * picture / frames, f"Playing the start of a race unseen, picture {picture} of {frames}")
+                    news = time.monotonic()
+                reached = picture
+                return picture
             with log.open("wb") as stream:
-                together.run([*command, "--game-dir", temp, "--quick-dir", temp, "--no-record", "--misses", Path(temp) / "misses.txt",
+                watch([*command, "--game-dir", temp, "--quick-dir", temp, "--no-record", "--misses", Path(temp) / "misses.txt",
                               "--memcard", str(Path(temp) / "card.ps2"), "--rtc", "1000000000",  # the clock the route was recorded with
-                              "--frames", str(frames), *presses], env=env, stdout=stream, stderr=subprocess.STDOUT, timeout=3600)
+                              "--frames", str(frames), *(["--frames-dir", temp, "--frame-every", "100"] if name in ROUTES else []), *presses], env, stream, look)
             missed = (Path(temp) / "misses.txt").exists()
         text = log.read_text(errors="replace")
         if missed or f"stopped after {frames} frames" not in text or "frame limit reached" not in text:
@@ -213,8 +252,8 @@ def warm_card(slot, command, compiler, api="auto"):
     log = slot / "warm-card.log"
     try:
         with tempfile.TemporaryDirectory(dir=slot, ignore_cleanup_errors=True) as temp, log.open("wb") as stream:
-            together.run([*command, "--game-dir", temp, "--quick-dir", temp, "--no-record", "--misses", Path(temp) / "misses.txt", "--window",
-                          "--frames", "2"], env=env, stdout=stream, stderr=subprocess.STDOUT, timeout=180)
+            watch([*command, "--game-dir", temp, "--quick-dir", temp, "--no-record", "--misses", Path(temp) / "misses.txt", "--window",
+                   "--frames", "2"], env, stream, timeout=180)
         text = log.read_text(errors="replace")
         if "using the software renderer" in text:
             print(f"No graphics card with {'Metal' if sys.platform == 'darwin' else 'Direct3D 12 or Vulkan' if os.name == 'nt' else 'Vulkan'} could be used. The processor will draw the picture, which is too slow to play", flush=True)
