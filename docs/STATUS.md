@@ -3,6 +3,13 @@
 First written on 23 December 2026, before the first release. Everything below was run headless on Linux x64 with the
 **software renderer** unless noted, from an empty (unformatted) memory card. "Seen" means that a saved capture shows it.
 
+## Next version: the disc image read beside the game
+
+[disc-beside.patch](../patches/disc-beside.patch) brings a change of [ps2nr](https://github.com/PipeKnight/ps2nr) (commit `dfd8b2b`) into this game's older engine: a thread of its own reads the disc image and
+fetches ahead, so that a disk that is slow for a moment does not stop the picture. The first read at a new place still waits. It is on in a window, except when a recording is played back;
+`PS2_DISC_BESIDE=0` turns it off. The package check builds and runs `ps2discbesidetest`, once plain and once as on a busy computer.
+**Open:** the comparison with a real disc, from power-on into a battle and over a recorded win, pictures and sound against 1.0.2.
+
 ## Disc
 
 | Item | Value |

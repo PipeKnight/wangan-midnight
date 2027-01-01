@@ -88,7 +88,7 @@ def main():
             print(f"Package: {name}: exit {code}", *(seen if extra else [line for line in seen if "adapter" in line or " on " in line or "software renderer" in line]), sep="\n  ")
             if not extra and (code or "[peek] 00101000: 00005AA5" not in text):
                 raise SystemExit(f"{name}: exit {code}\n{text[-4000:]}")
-        subprocess.run(["cmake", "--build", work / "build", "-j", str(args.jobs), "--target", "ps2padtest", "ps2fieldmotiontest", "ps2startsdltest", "ps2frameclocktest", "ps2uploadtest"], check=True)
+        subprocess.run(["cmake", "--build", work / "build", "-j", str(args.jobs), "--target", "ps2padtest", "ps2fieldmotiontest", "ps2startsdltest", "ps2frameclocktest", "ps2uploadtest", "ps2discbesidetest"], check=True)
         for layout in ("classic", "racing-triggers", "wheel"):
             subprocess.run([work / ("build/ps2padtest" + desktop.EXE)], cwd=work, check=True, timeout=120, stdout=subprocess.DEVNULL,
                            env=dict(env, PS2_PAD_PROFILE=layout))
@@ -98,6 +98,9 @@ def main():
         print("Package: controller tests passed for the classic, racing trigger and wheel layouts, and for the list of controllers")
         for name in ("ps2fieldmotiontest", "ps2startsdltest", "ps2frameclocktest", "ps2uploadtest"):
             subprocess.run([work / ("build/" + name + desktop.EXE)], cwd=work, check=True, timeout=120)
+        for mode in ((), ("late",)):  # the second time as on a busy computer
+            subprocess.run([work / ("build/ps2discbesidetest" + desktop.EXE), *mode], cwd=work, check=True, timeout=300, stdout=subprocess.DEVNULL)
+        print("Package: tests passed for the disc image read beside the game")
         print("Package: tests passed for the mixing of two fields, the start without a sound driver, the speed without sound and slow uploads")
 
 

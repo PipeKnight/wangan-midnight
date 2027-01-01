@@ -110,3 +110,4 @@ start-hint.patch
 driving-keys.patch
 disc-type.patch
 fullscreen-guard.patch
+disc-beside.patch
