@@ -55,8 +55,10 @@ Later starts go straight to the game. A new version builds the game once more an
 - **Keyboard:** W or Space accelerates, S brakes, A and D or the arrow keys steer, Q and E change gear, B is the reverse gear, C changes the view and Escape pauses. In the menus the arrow keys
   move, Enter chooses and C goes back. These keys are new in 1.0.0; a `keys.ini` with changed keys stays as it is.
 - **F1**, or Select and Start together, opens the menu: quick saves, picture, resolution, display settings, keys, quit.
-- **Display settings** in F1 holds full screen, window size, VSync, less input lag and the pictures a second. A change counts at once and is kept in `keys.ini`. With VSync off a picture does not wait for the screen, so it may tear. *Less input lag*
+- **Display settings** in F1 holds full screen, window size, picture format, VSync, less input lag and the pictures a second. A change counts at once and is kept in `keys.ini`. With VSync off a picture does not wait for the screen, so it may tear. *Less input lag*
   lets no picture wait to be drawn; it can cost speed on slow PCs. Until you choose, the game runs as before. `--vsync on` or `off` and `--size` at the start win over the page.
+- **Picture format** is on the same page: **4:3** is the picture as the game has it. **16:9, stretched** pulls the whole picture wide. With the **wide race camera** a race fills a window or screen that is wider than 4:3, up to 32:9, and shows more
+  of the road. The dials, the mirror and the other displays keep their shape and stand nearer to the middle; the menus stay 4:3, with black sides. `--wide-camera`, `--widescreen` or `--original-aspect` choose it for one start.
 - Controllers are known by their model, many of them through the community's list. One that is not known joins when you press a button on it. If its buttons are in the wrong places, F1, Change keys
   swaps them. If a pad has an X-input mode, that one is always known.
 - `--controls racing-triggers` puts accelerator and brake on the triggers and leaves the buttons free.
@@ -86,6 +88,9 @@ pinned revision plus the [patch stack](patches/order.txt) shared with my other P
 The button layouts of controllers that SDL does not know come from the community's
 [SDL_GameControllerDB](https://github.com/mdqinc/SDL_GameControllerDB) at commit `70f82c2cf9390c3f0add552eb36b60d360c4f91d`, unchanged, under the
 [zlib licence](third_party/gamecontrollerdb/LICENSE).
+
+Where the width of the game's view comes from was first known from the 16:9 patch for this disc in
+[pcsx2_patches](https://github.com/PCSX2/pcsx2_patches) (read on 1 January 2027 at commit `1b2f9080d45ea626df84b818bcedf23c6edd635b`; the project had no licence file). None of its lines are used.
 
 The build tools for Linux systems without any come from [conda-forge](https://conda-forge.org) and are installed with
 [micromamba](https://github.com/mamba-org/mamba). They are downloaded to the player's computer and are not part of this project's files; each

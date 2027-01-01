@@ -28,6 +28,15 @@
       ]
     },
     {
+      "id": "aspect", "label": "Picture format", "in": "args",
+      "help": "The wide race camera shows more of the road at the sides, and the displays keep their shape. 4:3 leaves the choice to the game's F1 menu.",
+      "choices": [
+        {"label": "4:3", "args": []},
+        {"label": "16:9, stretched", "args": ["--widescreen"]},
+        {"label": "Wide race camera: more road, nothing stretched", "args": ["--wide-camera"]}
+      ]
+    },
+    {
       "id": "render-scale", "label": "Internal resolution", "in": "args",
       "choices": [
         {"label": "As set in the game's F1 menu", "args": []},

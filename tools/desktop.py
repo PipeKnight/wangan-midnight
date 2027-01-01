@@ -363,6 +363,8 @@ def play(args, slot, info, image, compiler):
                PS2_PAD_EMPTY="0")  # this game never pauses for a lost controller, so it need not see an empty port; see docs/STATUS.md
     if args.size:
         env["PS2_WINDOW_SIZE"] = args.size
+    if args.picture:
+        env.update(PS2_PICTURE_FORMAT=args.picture, PS2_PICTURE_FORMAT_KEEP="1" if args.remember_picture else "0")
     if args.presentation == "sdl":
         env["PS2_SDL_RENDERER"] = "1"
     if args.vsync:
@@ -399,6 +401,10 @@ def main():
     p.add_argument("--presentation", choices=("standard", "sdl"), default="standard")
     p.add_argument("--controls", choices=("classic", "racing-triggers", "wheel"), default="classic")
     p.add_argument("--scale", choices=("auto", "1", "2", "3", "4", "low-spec"), help="default: the choice in the F1 menu")
+    picture = p.add_mutually_exclusive_group()  # without one the choice in the F1 menu counts, 4:3 at first
+    for option, word in (("--original-aspect", "4:3"), ("--widescreen", "16:9"), ("--wide-camera", "wide")):
+        picture.add_argument(option, dest="picture", action="store_const", const=word)
+    p.add_argument("--remember-picture", action="store_true", help="keep this picture format, as if it were chosen in the F1 menu")
     p.add_argument("--size", metavar="WIDTHxHEIGHT")
     p.add_argument("--fullscreen", action="store_true")
     p.add_argument("--vsync", choices=("on", "off"))

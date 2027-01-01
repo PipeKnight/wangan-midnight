@@ -161,6 +161,7 @@ class Launcher {
             Console.WriteLine("  IMAGE is your own Wangan Midnight disc (Japan, SLPS-20185): .iso, or .bin with raw sectors");
             Console.WriteLine("  [--data-dir DIR] [--setup-dir DIR] [--jobs N] [--cpu auto|avx2|sse4.1|sse2] [--frames N] [--no-card]");
             Console.WriteLine("  [--controls classic|racing-triggers|wheel]");
+            Console.WriteLine("  [--original-aspect | --widescreen | --wide-camera] [--remember-picture]");
             Console.WriteLine("  [--fullscreen] [--size WIDTHxHEIGHT] [--scale auto|1|2|3|4|low-spec] [--vsync on|off]");
             Console.WriteLine("  [--api auto|dx12|vulkan|software] [--presentation standard|sdl]");
             return 0;
