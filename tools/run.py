@@ -110,7 +110,7 @@ def main():
             os.mkfifo(out / pipe)
         env["PS2_DRIVE"] = f"{out / 'commands'},{out / 'replies'}"
         with (out / "pilot.log").open("wb") as log:
-            pilot = subprocess.Popen([sys.executable, "-B", ROOT / "tools/pilot.py", out, *args.pilot.split()], stdout=log, stderr=log)
+            pilot = subprocess.Popen([sys.executable, "-X", "utf8", "-B", ROOT / "tools/pilot.py", out, *args.pilot.split()], stdout=log, stderr=log)
     began = time.monotonic()
     with (out / "run.log").open("wb") as log:
         try:  # the timeout also ends a run whose pilot hangs or never opened its pipe

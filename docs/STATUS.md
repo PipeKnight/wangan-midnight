@@ -22,6 +22,7 @@ Compared with 1.0.2 on the real disc (2 January 2027, software renderer): from p
 - **Display settings in F1** ([f1-display-settings.patch](../patches/f1-display-settings.patch), from my Battle Gear 3 port): full screen, window size, VSync, less input lag, the pictures a second.
 - **Auto for the resolution waits for the compiler** ([auto-compiling.patch](../patches/auto-compiling.patch), from my TOCA Race Driver 3 port).
 - **A slow computer may take as long as it needs in the setup.** The unseen race had one hour in all. Now pictures and lines of the log count, and only a run in which nothing moves for an hour is ended. The setup also shows how far the race is.
+- **A folder whose name has letters that the old code page of Windows does not know** no longer stops the setup, from my Rumble Racing port (0f781df). The package check uses such a folder.
 
 **Seen with the real disc** on 2 January 2027, a picture every 150 frames from the software renderer:
 
