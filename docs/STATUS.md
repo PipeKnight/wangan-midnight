@@ -8,11 +8,11 @@ First written on 23 December 2026, before the first release. Everything below wa
 [disc-beside.patch](../patches/disc-beside.patch) brings a change of [ps2nr](https://github.com/PipeKnight/ps2nr) (commit `dfd8b2b`) into this game's older engine: a thread of its own reads the disc image and
 fetches ahead, so that a disk that is slow for a moment does not stop the picture. The first read at a new place still waits. It is on in a window, except when a recording is played back;
 `PS2_DISC_BESIDE=0` turns it off. The package check builds and runs `ps2discbesidetest`, once plain and once as on a busy computer.
-**Open:** the comparison with a real disc, from power-on into a battle and over a recorded win, pictures and sound against 1.0.2.
+Compared with 1.0.2 on the real disc (2 January 2027, software renderer): from power-on into the first battle, 9,000 frames with 150 pictures, and over the recorded win of stage 1, 105 pictures. Pictures, sound and the number of cycles are the same.
 
 ## Next version: wide race camera, display settings, patient setup
 
-**State on 1 January 2027:** written, and the parts that need no game are tested. The game has not been built with it yet.
+**State on 2 January 2027:** the engine is built with it and driven on Linux with the translated game of 1.0.2. The whole setup is still to be run.
 
 - **Picture format** ([wide-race.patch](../patches/wide-race.patch)), wished for by a player: 4:3 as before, the whole picture at 16:9, or a wide race camera for windows up to 32:9. F1, Display settings, or `--wide-camera`. Off at first.
   The race keeps two views in memory, 640x224 and 640x112, 2,144 bytes apart, exactly as Tokyo Xtreme Racer: Zero. The width of the first one is 1.0; with 0.75 written there, released 1.0.2 drew the first battle
@@ -23,8 +23,16 @@ fetches ahead, so that a disk that is slow for a moment does not stop the pictur
 - **Auto for the resolution waits for the compiler** ([auto-compiling.patch](../patches/auto-compiling.patch), from my TOCA Race Driver 3 port).
 - **A slow computer may take as long as it needs in the setup.** The unseen race had one hour in all. Now pictures and lines of the log count, and only a run in which nothing moves for an hour is ended. The setup also shows how far the race is.
 
-**Open:** a build with the real disc; pictures of the displays at 16:9 and 21:9 in a battle, Time Attack, a mission, the pause menu and the results; the switch in F1 while driving; whether something is missing at the edges; 4:3 against 1.0.2;
-a graphics card; a real Windows PC.
+**Seen with the real disc** on 2 January 2027, a picture every 150 frames from the software renderer:
+
+| | Result |
+| --- | --- |
+| 4:3, recorded win of stage 1, 6,300 frames | 42 pictures and the number of cycles exactly as in 1.0.2 |
+| The same race with the wide camera at 16:9 and 21:9 | more road at both sides, nothing missing at the edges; dials, needles, mirror, portraits, spoken lines and life bars in shape; time, speed and life bars as at 4:3 |
+| 16:9 in Time Attack, mission 1 up to its result menu, pause and back | the same |
+| F1 in a window during the battle, drawn by a software Vulkan | 4:3, 16:9 stretched, wide camera and back to 4:3 change at once, and `keys.ini` keeps each choice |
+
+**Open:** the whole setup with this version; a real graphics card; a real Windows PC; the later stages with the wide camera.
 
 ## Disc
 
