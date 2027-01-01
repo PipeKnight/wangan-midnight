@@ -10,6 +10,22 @@ fetches ahead, so that a disk that is slow for a moment does not stop the pictur
 `PS2_DISC_BESIDE=0` turns it off. The package check builds and runs `ps2discbesidetest`, once plain and once as on a busy computer.
 **Open:** the comparison with a real disc, from power-on into a battle and over a recorded win, pictures and sound against 1.0.2.
 
+## Next version: wide race camera, display settings, patient setup
+
+**State on 1 January 2027:** written, and the parts that need no game are tested. The game has not been built with it yet.
+
+- **Picture format** ([wide-race.patch](../patches/wide-race.patch)), wished for by a player: 4:3 as before, the whole picture at 16:9, or a wide race camera for windows up to 32:9. F1, Display settings, or `--wide-camera`. Off at first.
+  The race keeps two views in memory, 640x224 and 640x112, 2,144 bytes apart, exactly as Tokyo Xtreme Racer: Zero. The width of the first one is 1.0; with 0.75 written there, released 1.0.2 drew the first battle
+  with more of the road at both sides in the right shape (14 pictures of frames 7,650 to 9,600; the other car's marker follows). The menus have one view only, so they stay 4:3.
+  The displays are known by this: depth 0, drawn without looking at the depth, into the picture of 640 pixels. The mirror, the needles and the frames that cut off the life bars move with them.
+  `ps2widetest` checks the camera, the switch, quick saves and the displays with made-up memory.
+- **Display settings in F1** ([f1-display-settings.patch](../patches/f1-display-settings.patch), from my Battle Gear 3 port): full screen, window size, VSync, less input lag, the pictures a second.
+- **Auto for the resolution waits for the compiler** ([auto-compiling.patch](../patches/auto-compiling.patch), from my TOCA Race Driver 3 port).
+- **A slow computer may take as long as it needs in the setup.** The unseen race had one hour in all. Now pictures and lines of the log count, and only a run in which nothing moves for an hour is ended. The setup also shows how far the race is.
+
+**Open:** a build with the real disc; pictures of the displays at 16:9 and 21:9 in a battle, Time Attack, a mission, the pause menu and the results; the switch in F1 while driving; whether something is missing at the edges; 4:3 against 1.0.2;
+a graphics card; a real Windows PC.
+
 ## Disc
 
 | Item | Value |
@@ -465,7 +481,7 @@ car rolls to a stop. Afterwards the game takes about 78 frames to set the contro
 speed about 0.7 seconds later than without the empty port. So I added the switch `PS2_PAD_EMPTY`, and this game leaves the empty moment out. The race is then the same as before
 the patch in 58 of 58 captures. After a return Start opens the pause menu and Continue goes on. All with virtual controllers; no real one was tried.
 
-**The picture format.** The game has no option of its own for 16:9. Game Option lists sound output, two volumes, vibration, view, transmission, quick select, loading, saving,
+**The picture format.** The game has no option of its own for 16:9. The next version brings one in F1, see above. Game Option lists sound output, two volumes, vibration, view, transmission, quick select, loading, saving,
 buttons, default and exit.
 
 ## Speed
