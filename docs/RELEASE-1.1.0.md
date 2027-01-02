@@ -17,6 +17,7 @@ I tested this port with programs that press the buttons, on Linux and without a 
 - **A slow disk stops the game less often.** The disc image is now read beside the game, and ahead of it where it reads on in a row. The first read at a new place can still hold the game for a moment.
 - **The setup gives slow computers the time they need.** The last long step ended after an hour, even if it was still getting on. Now it ends only after an hour in which nothing happens at all, and it shows how far it is.
 - **Folders with unusual letters** in their names no longer stop the setup on Windows.
+- **Mac: the own Python of macOS (3.9) should now be enough.** With it the setup stopped with an error near its end. I have not tried the whole setup on a Mac.
 - **Auto for the resolution is fairer:** it no longer goes down to 1x only because the game was compiling something.
 - **Starting the game twice** is now refused with a message. The second start used to wait without a word.
 

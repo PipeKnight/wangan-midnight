@@ -88,7 +88,7 @@ The runtime is [ps2-native-recomp](https://github.com/exoteric33/ps2-native-reco
 pinned revision plus the [patch stack](patches/order.txt) shared with my other PS2 ports. Several patches bring later upstream work
 (MIT) to that revision; each file names its source. See [patches/LICENSE](patches/LICENSE). MIT licence.
 
-The start window on Windows, the choice of the folder and the check of the disc image are the unchanged files of my
+The start window on Windows, the choice of the folder and the check of the disc image and [tools/scratch.py](tools/scratch.py) are the unchanged files of my
 [ps2nr](https://github.com/PipeKnight/ps2nr) at the commit in [packaging/kit/COMMIT](packaging/kit/COMMIT) (MIT).
 
 The button layouts of controllers that SDL does not know come from the community's

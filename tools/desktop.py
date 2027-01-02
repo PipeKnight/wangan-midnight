@@ -14,7 +14,6 @@ import re
 import shutil
 import subprocess
 import sys
-import tempfile
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # an isolated Python does not add it
@@ -23,6 +22,7 @@ from build import EXE, ROOT
 import disc as discs
 import disc_report
 import linux_tools
+from scratch import scratch
 import together
 
 TITLE = "Wangan Midnight"
@@ -207,7 +207,7 @@ def warm(slot, command, compiler):
                 step = line.split("#")[0].strip()
                 if step:  # FRAME:BUTTON:FRAMES or FRAME:STICK:VALUE:FRAMES
                     presses += ["--axis" if step.count(":") == 3 else "--press", step]
-        with tempfile.TemporaryDirectory(dir=slot) as temp:
+        with scratch(slot) as temp:
             log = slot / f"warm-{name}.log"
             reached, news = 0, time.monotonic()
 
@@ -258,7 +258,7 @@ def warm_card(slot, command, compiler, api="auto"):
         env["PS2_SDL_RENDERER"] = "1"  # SDL has no Metal window without a screen; the card's programs are made all the same
     log = slot / "warm-card.log"
     try:
-        with tempfile.TemporaryDirectory(dir=slot, ignore_cleanup_errors=True) as temp, log.open("wb") as stream:
+        with scratch(slot) as temp, log.open("wb") as stream:
             watch([*command, "--game-dir", temp, "--quick-dir", temp, "--no-record", "--misses", Path(temp) / "misses.txt", "--window",
                    "--frames", "2"], env, stream, timeout=180)
         text = log.read_text(errors="replace")

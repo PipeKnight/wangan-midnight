@@ -26,7 +26,7 @@ NAME = "WanganMidnight"
 APP_ID = "io.github.PipeKnight.WanganMidnight"
 PROFILE = ROOT / "recomplauncher.json"
 PACKAGING = ROOT / "packaging"
-TOOLS = ("tools/backend.py", "tools/build.py", "tools/desktop.py", "tools/disc.py", "tools/disc_report.py", "tools/entries.txt", "tools/program.txt", "tools/linux_tools.py", "tools/linux-sdk.explicit",
+TOOLS = ("tools/backend.py", "tools/build.py", "tools/desktop.py", "tools/disc.py", "tools/disc_report.py", "tools/entries.txt", "tools/program.txt", "tools/scratch.py", "tools/linux_tools.py", "tools/linux-sdk.explicit",
          "tools/together.py",
          *(f"third_party/gamecontrollerdb/{name}" for name in ("gamecontrollerdb.txt", "LICENSE", "COMMIT")))
 

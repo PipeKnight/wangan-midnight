@@ -81,9 +81,7 @@ public class GameFolder {
     }
 
     bool Ours(string folder) {
-        if (Marked(folder, Unfinished) || Marked(folder, Left)) return false;
-        if (Others(folder)) return false;
-        if (Card != null && !Marked(folder, Card) && Directory.Exists(folder) && Directory.GetFiles(folder, "*.ps2").Length > 0) return false;
+        if (Marked(folder, Unfinished) || Marked(folder, Left) || Others(folder)) return false;
         foreach (string mark in marks) {
             string path = Path.Combine(folder, mark);
             if (File.Exists(path) || Directory.Exists(path)) return true;
@@ -91,16 +89,26 @@ public class GameFolder {
         return false;
     }
 
-    // Whether this is the folder of another game of this kind: its text names another one, or it has only other memory cards beside what every such game
-    // leaves. Loose memory cards alone, as an emulator keeps them, are no such folder.
+    // The title in the text that the start program leaves in a game's folder, or null. It counts before the memory cards, which a player can rename.
+    static string TitleIn(string folder) {
+        try {
+            if (Marked(folder, About)) {
+                string first;
+                using (var file = new StreamReader(Path.Combine(folder, About))) first = (file.ReadLine() ?? "").Trim();
+                if (first.Length > 0) return first;
+            }
+        } catch (IOException) {
+        } catch (UnauthorizedAccessException) {}
+        return null;
+    }
+
+    // Whether this is the folder of another game of this kind: its text names another one, or it has no such text and only other memory cards beside what
+    // every such game leaves. Versions that wrote no text yet are known by the folder's name, if it is the usual one. Loose memory cards alone, as an emulator keeps them, are no such folder.
     bool Others(string folder) {
         if (!Directory.Exists(folder) || Marked(folder, Unfinished) || (Card != null && Marked(folder, Card))) return false;
-        if (Marked(folder, About)) {
-            string first;
-            using (var file = new StreamReader(Path.Combine(folder, About))) first = (file.ReadLine() ?? "").Trim();
-            if (first.Length > 0 && first != title) return true;
-        }
-        return Card != null && Directory.GetFiles(folder, "*.ps2").Length > 0 &&
+        string whose = TitleIn(folder);
+        if (whose != null) return whose != title;
+        return Card != null && !String.Equals(Path.GetFileName(folder.TrimEnd('\\')), name, StringComparison.OrdinalIgnoreCase) && Directory.GetFiles(folder, "*.ps2").Length > 0 &&
             (Marked(folder, "keys.ini") || Marked(folder, "disc.txt") || Directory.Exists(Path.Combine(folder, "cache")));
     }
 

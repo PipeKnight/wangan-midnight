@@ -21,7 +21,7 @@ import start_program  # noqa: E402
 
 PARTS = "first", "moving", "refusing"
 PART = sys.argv[1] if sys.argv[1:] else ""
-NAME, CARD, WINE = f"FolderTest{PART.title()}Recomp", "WanganMidnight.ps2", bool(os.environ.get("WINEPREFIX"))
+NAME, CARD, WINE = f"WmFolderTest{PART.title()}Recomp", "WanganMidnight.ps2", bool(os.environ.get("WINEPREFIX"))
 REPORT = r"""using System; using System.Diagnostics; using System.IO;
 class Report {
     static void Main(string[] args) {
