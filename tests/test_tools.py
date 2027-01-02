@@ -126,7 +126,7 @@ class Program(unittest.TestCase):
 class Player(unittest.TestCase):
     def test_every_launcher_argument_is_known_to_both_entry_points(self):
         options = subprocess.check_output([sys.executable, "-B", ROOT / "tools/desktop.py", "--help"], text=True)
-        windows = (ROOT / "packaging/Launcher.cs").read_text(encoding="utf-8")
+        windows = "".join((ROOT / "packaging" / name).read_text(encoding="utf-8") for name in ("Launcher.cs", "kit/StartProgram.cs"))
         profile = json.loads((ROOT / "recomplauncher.json").read_text(encoding="utf-8"))
         lists = [profile["prepare"]["args"], profile["start"]["args"], *(c["args"] for s in profile["settings"] for c in s["choices"])]
         for flag in {a for args in lists for a in args if a.startswith("--")}:
@@ -193,8 +193,38 @@ class Player(unittest.TestCase):
                     print("a step")
                     raise RuntimeError("a reason")
             text = path.read_text(encoding="utf-8")
-            self.assertTrue("a step" in text and "Error: a reason" in text and str(path) in out.getvalue(), text)
+            self.assertTrue("a step" in text and text.endswith("The setup stopped: a reason\n") and str(path) in out.getvalue(), text)
             self.assertNotIn(str(Path.home()), text)
+
+    def test_a_second_start_is_refused(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder, real = Path(temp) / "setup", desktop.MOMENT
+            second = "import sys; sys.path.insert(0, 'tools'); import desktop; desktop.MOMENT = 0.3\nwith desktop.locked(desktop.Path(sys.argv[1])): print('in')"
+            with desktop.locked(folder):
+                held = subprocess.run([sys.executable, "-B", "-c", second, folder], cwd=ROOT, capture_output=True, text=True)
+                disc = Path(temp) / "disc.iso"
+                disc.write_bytes(b"")
+                whole = subprocess.run([sys.executable, "-B", ROOT / "tools/desktop.py", "--direct", "--disc", disc, "--data-dir", temp, "--setup-dir", folder], capture_output=True, text=True)
+            free = subprocess.run([sys.executable, "-B", "-c", second, folder], cwd=ROOT, capture_output=True, text=True)
+            self.assertTrue(held.returncode and "already running" in held.stderr and "in" not in held.stdout.split(), held)
+            self.assertTrue(whole.returncode == 3 and "already running" in whole.stderr, whole)
+            self.assertEqual((free.returncode, free.stdout.strip()), (0, "in"), free)
+
+    def test_the_start_window_offers_what_exists(self):
+        """Its settings are options of desktop.py or lines of keys.ini with the words of the patched runtime."""
+        window = (ROOT / "packaging/Launcher.cs").read_text(encoding="utf-8")
+        options = subprocess.check_output([sys.executable, "-B", ROOT / "tools/desktop.py", "--help"], text=True)
+        own = re.findall(r"\|(--[a-z-]+)(?: ([a-z-]+))?\"", window)
+        self.assertEqual(len(own), 3)
+        for option, word in own:
+            self.assertIn(option, options)
+            self.assertIn(word, options)
+        lines = re.findall(r'"setting\\t(\w+)\\t', window)
+        self.assertEqual(lines, ["picture_format", "scale", "vsync", "less_lag"])
+        patches = "".join((ROOT / "patches" / name).read_text(encoding="utf-8") for name in ("f1-display-settings.patch", "wide-race.patch"))
+        self.assertIn('{"4:3", "16:9", "wide"}', patches)
+        for name in ("pictureformat", "vsync", "lesslag"):
+            self.assertIn(f'name == "{name}"', patches)
 
     def test_programs_that_cannot_be_prepared_do_not_stop_the_setup(self):
         with tempfile.TemporaryDirectory() as temp:

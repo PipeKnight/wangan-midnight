@@ -69,7 +69,7 @@ $disc = "D:\path\to\Wangan Midnight.iso"
 ```
 
 `--prepare` downloads Clang (191 MB), CMake, Ninja and Python into `C:\wm\data\cache\portable`, builds the game and
-prepares its vector programs. It opens no window. `--direct` starts the game.
+prepares its vector programs. It opens no window. `--direct` starts the game. Without any option the program shows the start window and asks for the folder, as for a player.
 
 With those tools the package can also be tested without game data, as the workflow does:
 

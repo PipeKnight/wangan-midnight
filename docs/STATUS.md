@@ -10,6 +10,17 @@ fetches ahead, so that a disk that is slow for a moment does not stop the pictur
 `PS2_DISC_BESIDE=0` turns it off. The package check builds and runs `ps2discbesidetest`, once plain and once as on a busy computer.
 Compared with 1.0.2 on the real disc (2 January 2027, software renderer): from power-on into the first battle, 9,000 frames with 150 pictures, and over the recorded win of stage 1, 105 pictures. Pictures, sound and the number of cycles are the same.
 
+## Next version: start window and choice of the folder on Windows
+
+The Windows program is now the shared start program of [ps2nr](https://github.com/PipeKnight/ps2nr), unchanged in [packaging/kit](../packaging/kit); [Launcher.cs](../packaging/Launcher.cs) holds this game's names and settings.
+It asks for the disc image, picture format, resolution, VSync, input lag, display and controls. The first four settings are lines of `keys.ini`, the same ones that F1 writes, and the window shows what F1 chose last.
+The first start asks where the files go. An installation in `%LOCALAPPDATA%` goes on without that question.
+
+- [begun-keys.patch](../patches/begun-keys.patch): the window may write `keys.ini` before the first start. The game then makes the whole file with its keys and explanations out of it. `ps2padtest` checks that.
+- A start while the game or its setup is running is refused after 5 seconds with exit code 3. It used to wait for up to 30 minutes on Windows, and without an end elsewhere.
+- The log of a setup that failed ends with the reason, and the window shows it.
+- `tests/windows_folder.py` uses the real windows with a made-up game: first start, settings, later starts, moving, refused folders. It needs Windows.
+
 ## Next version: wide race camera, display settings, patient setup
 
 **State on 2 January 2027:** set up as a whole on Linux from the real disc and driven against 1.0.2.

@@ -1,0 +1,72 @@
+The start window on Windows writes the player's first choices into keys.ini before the game's first start
+
+The game makes the whole file with its keys and explanations out of it. From ps2nr (MIT, PipeKnight), commit 1da2248, host/keymap.cpp. No game data.
+
+--- a/host/keymap.cpp
++++ b/host/keymap.cpp
+@@ -169,6 +169,17 @@
+ 
+ std::string with_sharp_2d(const std::string &file_text, int sharp) { return with_line(file_text, "sharp2d", std::string("sharp_2d = ") + sharp_2d_word(sharp)); }
+ 
++std::string full_file(const std::string &first) {
++    std::string out = default_file_text();
++    for (std::size_t from = 0; from < first.size();) {
++        const std::size_t end = std::min(first.find('\n', from), first.size());
++        const std::string row = trim(first.substr(from, end - from));
++        if (!row.empty() && row[0] != '#' && row[0] != ';' && row[0] != '[' && row.find('=') != std::string::npos) out = with_line(out, squash(row.substr(0, row.find('='))), row);
++        from = end + 1;
++    }
++    return out;
++}
++
+ std::string with_setting(const std::string &file_text, const std::string &key, const std::string &name, const std::string &value) {
+     return with_line(file_text, key, name + " = " + value);
+ }
+--- a/host/keymap.hpp
++++ b/host/keymap.hpp
+@@ -70,6 +70,10 @@
+ std::string with_headroom(const std::string &text, int db);
+ // the same for any line: `name` as it stands in the file, `key` without blanks and underlines
+ std::string with_setting(const std::string &file_text, const std::string &key, const std::string &name, const std::string &value);
++// How a keys.ini starts that the start window on Windows wrote before the game's first start: it holds nothing but the player's first choices.
++// full_file makes the whole file with these choices out of it.
++inline constexpr const char *kAppMark = "# written by the app before the first start";
++std::string full_file(const std::string &first);
+ std::string with_sharp_2d(const std::string &file_text, int sharp);
+ const char *sharp_2d_word(int sharp);  // "soft", "sharp", "sharpest"
+ 
+--- a/host/pad_test.cpp
++++ b/host/pad_test.cpp
+@@ -657,6 +657,15 @@
+     text.clear();
+     check(renew_defaults(text, base), "a file without keys gets the new ones");
+ 
++    // what the start window writes before the first start
++    text = full_file(std::string(kAppMark) + "\r\nscale = 3\r\n\npicture_format = wide\nvsync = off\nless_lag = on\n");
++    read = defaults(), problems.clear();
++    parse(text, read, problems);
++    check(problems.empty() && read.scale == 3 && read.display.format == display_settings::kWideCamera && read.display.vsync == 0 && read.display.less_lag, "the choices of the start window count");
++    again = text;
++    check(text.starts_with(fresh) && text.find(kAppMark) == std::string::npos && !renew_defaults(again, base), "and the file is the full one");
++    check(full_file(kAppMark) == fresh, "without a choice it is the usual one");
++
+     Config c = defaults();
+     c.inputs[DpadUp] = c.inputs[RightUp] = {SDL_SCANCODE_UP, SDL_SCANCODE_W}, c.inputs[Cross] = {SDL_SCANCODE_RETURN};
+     std::vector<int> changed;
+--- a/host/window.cpp
++++ b/host/window.cpp
+@@ -681,6 +681,14 @@
+     } else {
+         std::fprintf(stderr, "[keys] cannot write %s: the default keys are used and cannot be changed\n", g_keys_path.c_str());
+     }
++    // The start window may write the player's choices before the game's first start: then the file becomes the full one with them.
++    if (have && text.starts_with(keymap::kAppMark)) {
++        text = keymap::full_file(text);
++        if (std::FILE *out = ps2::os::open(g_keys_path, "w")) {
++            std::fwrite(text.data(), 1, text.size(), out);
++            std::fclose(out);
++        }
++    }
+     keymap::Config config = keymap::defaults();
+     std::vector<std::string> problems;
+     if (have && keymap::renew_defaults(text, config)) {

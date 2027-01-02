@@ -42,15 +42,18 @@ checksums. GitHub's tool shows where a file comes from:
 gh attestation verify WanganMidnight-Windows-x64.exe --repo PipeKnight/wangan-midnight
 ```
 
-Start it and choose your disc image. The first start builds the game, which took about 10 minutes in my tests and needs about 260 MB, on Windows more for the build tools. A Linux system
+Start it and choose your disc image. On Windows a window asks for it, together with the picture, resolution and controls, and then for the folder of the game's files. The first start builds the game, which took about 10 minutes in my tests and needs about 260 MB, on Windows more for the build tools. A Linux system
 without Clang, CMake, Ninja and the SDL2 development files, such as SteamOS, downloads 320 MB of build tools into the data folder; they take
 1.5 GB there and change nothing in the system. If the data folder's path has characters such as `:` `,` `[` in it, the tools go to
 `~/.local/share/game-build-tools` instead, because CMake cannot work from such a place. If something fails, the newest file in the folder `logs`
 says why.
 
-Later starts go straight to the game. A new version builds the game once more and keeps memory card, keys and quick saves. Keep the image where it is. Memory card, keys, quick saves and logs are kept in the data folder:
-`%LOCALAPPDATA%\WanganMidnightRecomp`, `~/.local/share/WanganMidnightRecomp` or
-`~/Library/Application Support/WanganMidnightRecomp`.
+Later starts go straight to the game. A new version builds the game once more and keeps memory card, keys and quick saves. Keep the image where it is. Memory card, keys, quick saves and logs are kept in the data folder: on Windows the one you chose, on Linux
+`~/.local/share/WanganMidnightRecomp`, on a Mac `~/Library/Application Support/WanganMidnightRecomp`.
+
+**The folder on Windows.** Everything of the game is in this one folder: memory card, keys, quick saves, logs, build tools and the compiled game, 1.6 GB, or 2.2 GB with a `.bin` image. The first start suggests a folder beside the program.
+An installation of an earlier version stays where it is, in `%LOCALAPPDATA%\WanganMidnightRecomp`. Hold Shift while you start the program, or use `--move`, to move the files, to another drive too. `--where` lists the places.
+Hold Ctrl, or use `--settings`, to see the start window again after you switched it off. RecompLauncher chooses the folder itself and shows none of these windows.
 
 - **Keyboard:** W or Space accelerates, S brakes, A and D or the arrow keys steer, Q and E change gear, B is the reverse gear, C changes the view and Escape pauses. In the menus the arrow keys
   move, Enter chooses and C goes back. These keys are new in 1.0.0; a `keys.ini` with changed keys stays as it is.
@@ -84,6 +87,9 @@ Images, the boot program, generated code, saves and captures stay under `local/`
 The runtime is [ps2-native-recomp](https://github.com/exoteric33/ps2-native-recomp/tree/157e1781de61c1b338986a8f6350024838c048f1) at a
 pinned revision plus the [patch stack](patches/order.txt) shared with my other PS2 ports. Several patches bring later upstream work
 (MIT) to that revision; each file names its source. See [patches/LICENSE](patches/LICENSE). MIT licence.
+
+The start window on Windows, the choice of the folder and the check of the disc image are the unchanged files of my
+[ps2nr](https://github.com/PipeKnight/ps2nr) at the commit in [packaging/kit/COMMIT](packaging/kit/COMMIT) (MIT).
 
 The button layouts of controllers that SDL does not know come from the community's
 [SDL_GameControllerDB](https://github.com/mdqinc/SDL_GameControllerDB) at commit `70f82c2cf9390c3f0add552eb36b60d360c4f91d`, unchanged, under the

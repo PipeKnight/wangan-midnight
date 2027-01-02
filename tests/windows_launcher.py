@@ -1,6 +1,6 @@
 """Windows only: does the program of the package hand on a usable standard input, however it is started itself? No game data.
 
-The real packaging/Launcher.cs is compiled with an empty support archive and finds a made-up python.exe, which writes down whether its input can be
+The real packaging/Launcher.cs is compiled with packaging/kit and an empty support archive and finds a made-up python.exe, which writes down whether its input can be
 copied for another program, as Python's subprocess does it."""
 import msvcrt
 import os
@@ -12,9 +12,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "tests"), str(ROOT / "tools")]
+import start_program  # noqa: E402
 from test_tools import sectors  # noqa: E402
 
-CSC = Path(os.environ["SystemRoot"]) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
 REPORT = """using System; using System.IO; using System.Runtime.InteropServices;
 class Report {
     [DllImport("kernel32.dll")] static extern IntPtr GetStdHandle(int which);
@@ -32,16 +32,14 @@ def main():
     results = {}
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as temp:
         temp = Path(temp)
-        (temp / "Launcher.cs").write_bytes((ROOT / "packaging/Launcher.cs").read_bytes().replace(b"@NUMBER@", b"1.0.1").replace(b"@VERSION@", b"1.0.1"))
         (temp / "Report.cs").write_text(REPORT)
         with zipfile.ZipFile(temp / "support.zip", "w") as archive:
             archive.writestr("portable.ps1", "param($Dir)\nexit 0\n")
         python, launcher = temp / "data/cache/portable/python/python.exe", temp / "launcher.exe"
         python.parent.mkdir(parents=True)
         (temp / "data/cache/portable/cmake/bin").mkdir(parents=True)
-        subprocess.run([CSC, "/nologo", f"/out:{python}", temp / "Report.cs"], check=True)
-        subprocess.run([CSC, "/nologo", "/r:System.Windows.Forms.dll", "/r:System.IO.Compression.dll", "/r:System.IO.Compression.FileSystem.dll",
-                        f"/resource:{temp / 'support.zip'},Support", f"/out:{launcher}", temp / "Launcher.cs"], check=True)
+        subprocess.run([start_program.csc(), "/nologo", f"/out:{python}", temp / "Report.cs"], check=True)
+        start_program.build(launcher, temp / "support.zip")
         (temp / "disc.iso").write_bytes(b"".join(sectors()))
         with (temp / "said.txt").open("wb") as said:
             out = msvcrt.get_osfhandle(said.fileno())

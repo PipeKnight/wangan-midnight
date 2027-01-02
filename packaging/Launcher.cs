@@ -1,241 +1,60 @@
-// The Windows entry point: unpacks the support files, installs the pinned build tools on first use and starts tools/desktop.py.
-// Adapted from my Tourist Trophy port.
+// The Windows entry point. Everything that is the same in all my ports is in packaging/kit: the start window, the choice of the folder, the check of
+// the disc image, the build tools and the start of tools/desktop.py. Here are this game's names and settings. The commit in packaging/kit/COMMIT has
+// a page about it, docs/start-program.md.
 using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.IO;
-using System.IO.Compression;
-using System.IO.Pipes;
 using System.Reflection;
-using System.Runtime.InteropServices;
-using System.Security.Cryptography;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Wangan Midnight Recomp")]
 [assembly: AssemblyProduct("Wangan Midnight Recomp")]
 [assembly: AssemblyDescription("Builds and starts Wangan Midnight from your own PlayStation 2 disc")]
 [assembly: AssemblyCompany("PipeKnight")]
-[assembly: AssemblyCopyright("Copyright (c) 2026 PipeKnight, MIT licence")]
+[assembly: AssemblyCopyright("Copyright (c) 2026-2027 PipeKnight, MIT licence")]
 [assembly: AssemblyVersion("@NUMBER@.0")]
 [assembly: AssemblyFileVersion("@NUMBER@.0")]
 [assembly: AssemblyInformationalVersion("@VERSION@")]
 
 class Launcher {
-    const string Title = "Wangan Midnight Recomp";
-
-    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
-    static extern uint GetShortPathName(string path, StringBuilder result, uint size);
-
-    [DllImport("kernel32.dll")]
-    static extern uint GetConsoleProcessList(uint[] list, uint size);
-
-    [DllImport("kernel32.dll")]
-    static extern bool FreeConsole();
-
-    [DllImport("kernel32.dll")]
-    static extern bool SetStdHandle(int which, IntPtr handle);
-
-    static AnonymousPipeServerStream input;  // stays open as long as this program runs
-
-    // Once FreeConsole has closed the console, the number of its input means nothing, and whoever started this program can leave such a number too.
-    // Python then fails with "[WinError 50] The request is not supported". No program behind this one reads its input, so all get an empty one.
-    static void EmptyInput() {
-        input = new AnonymousPipeServerStream(PipeDirection.Out, HandleInheritability.Inheritable);
-        if (SetStdHandle(-10, input.ClientSafePipeHandle.DangerousGetHandle())) input.SafePipeHandle.Close();
-    }
-
-    // A quick look before anything is downloaded; tools/disc.py does the full check. Returns null for the right disc.
-    static string WrongDisc(string path) {
-        int[,] layouts = {{2048, 0}, {2352, 24}, {2352, 16}, {2336, 8}, {2448, 24}};
-        using (var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)) {
-            var sector = new byte[2048];
-            for (int i = 0; i < layouts.GetLength(0); ++i) {
-                Func<int, string> read = lba => {
-                    file.Position = (long)lba * layouts[i, 0] + layouts[i, 1];
-                    int got = 0, n;
-                    while (got < sector.Length && (n = file.Read(sector, got, sector.Length - got)) > 0) got += n;
-                    return got == sector.Length ? Encoding.ASCII.GetString(sector) : "";
-                };
-                string volume = read(16);
-                if (volume.Length < 6 || volume.Substring(1, 5) != "CD001") continue;
-                // The root directory says where SYSTEM.CNF is. The size need not be whole sectors.
-                read(16);
-                int root = BitConverter.ToInt32(sector, 158), size = BitConverter.ToInt32(sector, 166), config = -1;
-                for (int part = 0; part < Math.Min((size + 2047) / 2048, 64) && config < 0; ++part) {
-                    read(root + part);
-                    for (int at = 0; at + 33 < sector.Length && sector[at] > 33 && at + sector[at] <= sector.Length; at += sector[at])
-                        if (sector[at + 32] >= 10 && at + 43 <= sector.Length &&
-                            Encoding.ASCII.GetString(sector, at + 33, 10).ToUpperInvariant() == "SYSTEM.CNF") config = BitConverter.ToInt32(sector, at + 2);
-                }
-                if (config <= 0) return "This image has no SYSTEM.CNF, so it is not a complete PlayStation 2 game disc.";
-                string start = read(config);
-                if (Regex.IsMatch(start, @"BOOT2\s*=\s*cdrom0:\\?SLPS_201\.85", RegexOptions.IgnoreCase)) return null;
-                // Name what is there: a report with this line tells which disc it was.
-                Match boot = Regex.Match(start, @"BOOT2\s*=\s*([\x21-\x7e]{1,60})"), version = Regex.Match(start, @"VER\s*=\s*([\x21-\x7e]{1,20})");
-                return "This disc starts " + (boot.Success ? boot.Groups[1].Value : "no PlayStation 2 program") + ", version " +
-                    (version.Success ? version.Groups[1].Value : "not named") + ". Expected Wangan Midnight, Japan, SLPS-20185: cdrom0:\\SLPS_201.85;1, version 1.02.";
-            }
-        }
-        return "This file is not a PlayStation 2 disc image (.iso, or .bin with raw sectors).";
-    }
-
-    // CMake reads its own folder as a pattern, so square brackets in the path break it.
-    static string CMakeBin(string portable, string tmp) {
-        string root = Path.Combine(portable, "cmake");
-        if (root.Contains("[")) {
-            var alias = new StringBuilder(32768);
-            uint length = GetShortPathName(root, alias, (uint)alias.Capacity);
-            if (length > 0 && length < alias.Capacity && !alias.ToString().Contains("[")) {
-                root = alias.ToString();
-            } else {
-                string copy = Path.Combine(tmp, "cmake");
-                if (copy.Contains("[")) throw new IOException("CMake needs a TEMP folder without square brackets.");
-                foreach (string file in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories)) {
-                    string target = Path.Combine(copy, file.Substring(root.Length + 1));
-                    Directory.CreateDirectory(Path.GetDirectoryName(target));
-                    File.Copy(file, target);
-                }
-                root = copy;
-            }
-        }
-        return Path.Combine(root, "bin");
-    }
-
-    static string Quote(string value) {
-        return "\"" + Regex.Replace(value, "(\\\\*)(\"|$)", m =>
-            m.Groups[1].Value + m.Groups[1].Value + (m.Groups[2].Length == 0 ? "" : "\\\"")) + "\"";
-    }
-
-    static int Run(string file, List<string> args, bool quiet = false) {
-        var start = new ProcessStartInfo(file, String.Join(" ", args.ConvertAll(Quote)));
-        start.UseShellExecute = false;
-        start.CreateNoWindow = start.RedirectStandardOutput = start.RedirectStandardError = quiet;
-        using (var child = Process.Start(start)) {
-            if (quiet) {  // without a console the messages have to be passed on to whoever started this program
-                var said = new[] {child.StandardOutput.BaseStream.CopyToAsync(Console.OpenStandardOutput()),
-                    child.StandardError.BaseStream.CopyToAsync(Console.OpenStandardError())};
-                try { Task.WaitAll(said); } catch (AggregateException) {}
-            }
-            child.WaitForExit();
-            return child.ExitCode;
-        }
-    }
-
-    static int InstallTools(string powershell, string tmp, string portable) {
-        string key;
-        using (var hash = SHA256.Create())
-            key = BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(Path.GetFullPath(portable).ToUpperInvariant())));
-        // Two first starts at once must not unpack into the same folder.
-        using (var gate = new Mutex(false, @"Local\WanganMidnight.Tools." + key)) {
-            try {
-                if (!gate.WaitOne(TimeSpan.FromMinutes(30))) throw new TimeoutException("Another tool installation is still running.");
-            } catch (AbandonedMutexException) {}
-            try {
-                return Run(powershell, new List<string> {"-NoProfile", "-NonInteractive", "-ExecutionPolicy", "RemoteSigned",
-                    "-File", Path.Combine(tmp, "portable.ps1"), "-Dir", portable});
-            } finally {
-                gate.ReleaseMutex();
-            }
-        }
-    }
-
-    static string Option(List<string> args, string name) {
-        int i = args.IndexOf(name);
-        return i >= 0 && i + 1 < args.Count ? args[i + 1] : null;
-    }
+    // Lines of keys.ini that the F1 menu writes too (host/display_settings.hpp and host/keymap.cpp of the patched runtime)
+    const string Shared =
+        "setting\tpicture_format\tPicture format\n" +
+        "default\t4:3\n" +
+        "choice\t4:3\t4:3, as the game shows it\n" +
+        "choice\t16:9\t16:9, stretched\n" +
+        "choice\twide\tWide race camera: more road, nothing stretched\n" +
+        "setting\tscale\tResolution\n" +
+        "unset\tThe game's own choice\n" +
+        "choice\t1\t1x, as on the PS2: the fastest\n" +
+        "choice\t2\t2x\n" +
+        "choice\t3\t3x\n" +
+        "choice\t4\t4x, for strong graphics cards\n" +
+        "setting\tvsync\tVSync\n" +
+        "unset\tAutomatic\n" +
+        "choice\ton\tOn: no tearing\n" +
+        "choice\toff\tOff: less delay, but the picture may tear\n" +
+        "setting\tless_lag\tInput lag\n" +
+        "default\toff\n" +
+        "choice\toff\tUsual: the steadiest speed\n" +
+        "choice\ton\tLess, can cost speed on slow PCs\n";
 
     [STAThread]
     static int Main(string[] command) {
-        var args = new List<string>(command);
-        if (args.Contains("--version")) {
-            Console.WriteLine(Title + " " + Assembly.GetExecutingAssembly()
-                .GetCustomAttribute<AssemblyInformationalVersionAttribute>().InformationalVersion);
-            return 0;
-        }
-        if (args.Contains("--help") || args.Contains("-h")) {
-            Console.WriteLine(Title + " --disc IMAGE [--inspect-disc | --prepare | --direct]");
-            Console.WriteLine("  IMAGE is your own Wangan Midnight disc (Japan, SLPS-20185): .iso, or .bin with raw sectors");
-            Console.WriteLine("  [--data-dir DIR] [--setup-dir DIR] [--jobs N] [--cpu auto|avx2|sse4.1|sse2] [--frames N] [--no-card]");
-            Console.WriteLine("  [--controls classic|racing-triggers|wheel]");
-            Console.WriteLine("  [--original-aspect | --widescreen | --wide-camera] [--remember-picture]");
-            Console.WriteLine("  [--fullscreen] [--size WIDTHxHEIGHT] [--scale auto|1|2|3|4|low-spec] [--vsync on|off]");
-            Console.WriteLine("  [--api auto|dx12|vulkan|software] [--presentation standard|sdl]");
-            return 0;
-        }
-        bool interactive = args.Count == 0;
-        // A launcher starts the finished game: no empty console window of our own beside it. One that somebody else uses, such as a terminal, stays.
-        bool quiet = args.Contains("--direct") && GetConsoleProcessList(new uint[2], 2) < 2;
-        if (quiet) FreeConsole();
-        EmptyInput();
-        string tmp = Path.Combine(Path.GetTempPath(), "wm-" + Guid.NewGuid().ToString("N"));
-        try {
-            string data = Option(args, "--data-dir");
-            data = data != null ? Path.GetFullPath(data) : Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WanganMidnightRecomp");
-            string remembered = Path.Combine(data, "disc.txt");
-            if (interactive) {  // the disc image of the last time, or ask
-                string image = File.Exists(remembered) ? File.ReadAllText(remembered).Trim() : "";
-                if (!File.Exists(image)) {
-                    using (var dialog = new OpenFileDialog()) {
-                        dialog.Title = "Select your Wangan Midnight disc image (Japan, SLPS-20185)";
-                        dialog.Filter = "PS2 disc image|*.iso;*.bin";
-                        if (dialog.ShowDialog() != DialogResult.OK) return 0;
-                        image = dialog.FileName;
-                    }
-                }
-                args.AddRange(new[] {"--disc", image});
-            }
-            string disc = Option(args, "--disc");
-            if (disc == null) throw new ArgumentException("Expected --disc IMAGE");
-            string wrong = WrongDisc(disc);
-            if (wrong != null) {
-                if (args.Contains("--prepare")) Console.WriteLine("wrong-input game " + wrong);  // RecompLauncher asks again
-                throw new InvalidDataException(wrong);
-            }
-            if (args.Contains("--inspect-disc")) {
-                Console.WriteLine("SLPS-20185");
-                return 0;
-            }
-            if (interactive) {
-                Directory.CreateDirectory(data);
-                File.WriteAllText(remembered, disc);
-            }
-            Directory.CreateDirectory(tmp);
-            using (var resource = Assembly.GetExecutingAssembly().GetManifestResourceStream("Support"))
-            using (var archive = new ZipArchive(resource)) archive.ExtractToDirectory(tmp);
-            Environment.SetEnvironmentVariable("WANGAN_MIDNIGHT_DATA", data);
-            string portable = Path.Combine(data, "cache", "portable");
-            if (!args.Contains("--direct")) {
-                string powershell = Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe");
-                // Modules of PowerShell 7 do not load in Windows PowerShell.
-                Environment.SetEnvironmentVariable("PSModulePath", Path.Combine(Path.GetDirectoryName(powershell), "Modules"));
-                int status = InstallTools(powershell, tmp, portable);
-                if (status != 0) throw new InvalidOperationException("The build tools could not be installed; see the messages above.");
-            }
-            string python = Path.Combine(portable, @"python\python.exe");
-            if (!File.Exists(python)) throw new InvalidOperationException("The game is not prepared yet; run --prepare");
-            var path = new List<string>();
-            if (!args.Contains("--direct")) path.Add(CMakeBin(portable, tmp));
-            foreach (string sub in new[] {@"llvm-mingw\bin", "ninja", "python"}) path.Add(Path.Combine(portable, sub));
-            path.Add(Environment.SystemDirectory);
-            Environment.SetEnvironmentVariable("PATH", String.Join(";", path));
-            Environment.SetEnvironmentVariable("CXX", "clang++");
-            // UTF-8 for all that Python reads and prints. In the old code page of Windows some letters of a folder's name stop the setup.
-            args.InsertRange(0, new[] {"-I", "-X", "utf8", "-B", Path.Combine(tmp, @"tools\desktop.py")});
-            int code = Run(python, args, quiet);
-            if (code != 0 && interactive) MessageBox.Show("Wangan Midnight stopped with an error. The console window and the logs folder in\n" +
-                data + "\nsay why.", Title);
-            return code;
-        } catch (Exception e) {
-            Console.Error.WriteLine("Error: " + e.Message);
-            if (interactive) MessageBox.Show(e.Message, Title);
-            return 1;
-        } finally {
-            try { if (Directory.Exists(tmp)) Directory.Delete(tmp, true); } catch (IOException) {} catch (UnauthorizedAccessException) {}
-        }
+        // Space: 1.25 GB for the build tools, 0.3 GB for the compiled game, and 0.6 GB for a plain copy of a raw image (.bin)
+        return new StartProgram("Wangan Midnight Recomp", "WanganMidnightRecomp", "WANGAN_MIDNIGHT", "WanganMidnight.ps2", 3L << 30, 2304L << 20,
+                                "Wangan Midnight, Japan, SLPS-20185, version 1.02", "SLPS_201.85") {
+            Kinds = "*.iso;*.bin",
+            List = Shared,
+            Own = new[] {  // these are options of tools/desktop.py
+                new StartWindow.Setting("display", "Display", "Window", "Full screen|--fullscreen"),
+                new StartWindow.Setting("controls", "Controls", "Controller or keyboard", "Controller with the triggers as pedals|--controls racing-triggers",
+                                        "Steering wheel, not tried in this game|--controls wheel")},
+            Note = "In the game, F1 or Select and Start together opens the menu with these and more settings, the keys and the quick saves. F11 switches full screen on and off.",
+            Places = new[] {@"Quick saves, CD|CD\states"},  // an image of the original CD has its own
+            Help = new[] {
+                "[--jobs N] [--cpu auto|avx2|sse4.1|sse2] [--frames N] [--no-card]",
+                "[--controls classic|racing-triggers|wheel]",
+                "[--original-aspect | --widescreen | --wide-camera] [--remember-picture]",
+                "[--fullscreen] [--size WIDTHxHEIGHT] [--scale auto|1|2|3|4|low-spec] [--vsync on|off]",
+                "[--api auto|dx12|vulkan|software] [--presentation standard|sdl]"}
+        }.Run(command);
     }
 }

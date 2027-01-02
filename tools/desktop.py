@@ -31,6 +31,7 @@ CARD = "WanganMidnight.ps2"
 LIB = ".dll" if os.name == "nt" else ".dylib" if sys.platform == "darwin" else ".so"
 # From power-on with a blank card through name entry into the first battle of the story.
 ROUTES = {"prepare": 9000}
+MOMENT = 5  # seconds that a start waits for the end of the last one
 QUIET = 5  # seconds without news before the setup reports the next step that is done
 # Pressures between which the game goes from no reaction to full throttle, then the same for the brake, measured with tools/pilot.py
 # (docs/STATUS.md). The analog triggers are spread over them, so that their whole travel counts.
@@ -42,6 +43,11 @@ PAD_LIST = ROOT / "third_party/gamecontrollerdb/gamecontrollerdb.txt"  # button 
 
 class WrongDisc(ValueError):
     pass
+
+
+class Running(RuntimeError):
+    """The game or its setup is running already. The exit code says so to packaging/kit/StartProgram.cs."""
+    CODE = 3
 
 
 def progress(part, text):
@@ -59,24 +65,24 @@ def digest(path):
 
 @contextmanager
 def locked(folder):
-    """One setup at a time; a second start waits for the first."""
+    """One setup or game at a time. A start right after the end of the last one waits a moment for it."""
     folder.mkdir(parents=True, exist_ok=True)
     with (folder / "setup.lock").open("a+b") as handle:
-        if os.name == "nt":
-            import msvcrt
-            deadline = time.monotonic() + 1800
-            while True:
-                try:
+        deadline = time.monotonic() + MOMENT
+        while True:
+            try:
+                if os.name == "nt":
+                    import msvcrt
                     handle.seek(0)
                     msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
-                    break
-                except OSError:
-                    if time.monotonic() > deadline:
-                        raise RuntimeError("Another setup is still running")
-                    time.sleep(0.5)
-        else:
-            import fcntl
-            fcntl.flock(handle, fcntl.LOCK_EX)
+                else:
+                    import fcntl
+                    fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except OSError:
+                if time.monotonic() > deadline:
+                    raise Running("The game or its setup is already running. Close it before you start it again")
+                time.sleep(0.2)
         yield
 
 
@@ -103,7 +109,8 @@ class Log:
     def __exit__(self, kind, error, trace):
         sys.stdout = self.screen
         if error:
-            self.file.write(f"Error: {error}\n")
+            reason = " ".join(str(error).split()) or kind.__name__
+            self.file.write(f"The setup stopped: {reason}\n")  # StartProgram.cs shows the last line that begins like this
         self.file.close()
         if error:
             print(f"Setup log: {self.path}", flush=True)
@@ -441,5 +448,8 @@ if __name__ == "__main__":
         if "--prepare" in sys.argv:
             print(f"wrong-input game {error}", flush=True)
         sys.exit(f"{TITLE}: Error: {error}")
+    except Running as error:
+        print(f"{TITLE}: Error: {error}", file=sys.stderr, flush=True)
+        sys.exit(Running.CODE)
     except (RuntimeError, ValueError, OSError, subprocess.SubprocessError) as error:
         sys.exit(f"{TITLE}: Error: {error}")

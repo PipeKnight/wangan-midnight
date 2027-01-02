@@ -53,11 +53,17 @@ def portable_installer(source):
     script = script[:script.index("function Write-EnvFiles")] + script[script.index("function Show-Version"):]
     script = "\n".join(line for line in script.splitlines() if not line.strip().startswith(
         ("Write-EnvFiles", "Show-Version 'bash'", "Show-Version 'busybox'", "Say 'Next:", "Say '  bash ")))
+    # The reason of a failure for the start program: a launcher shows only the last lines.
+    say = '        Write-Host "ERROR: $($_.Exception.Message)" -ForegroundColor Red\n'
+    if script.count(say) != 1:
+        raise RuntimeError("The end of the runtime's tool installer has changed")
+    script = script.replace(say, say + "        if ($env:SETUP_REASON) { [IO.File]::WriteAllText($env:SETUP_REASON, $_.Exception.Message) }\n")
     if "bypass" in script.lower() or script.count("    @{ Name = '") != 4:
         raise RuntimeError("The runtime's tool installer has changed")
     return script + "\n"
 
 
+KIT = ("StartProgram.cs", "StartWindow.cs", "GameFolder.cs", "DiscImage.cs")  # in packaging/kit, compiled into the Windows program
 FOLDERS = ("cmake", "runtime", "recomp", "host", "tests")
 
 
@@ -119,8 +125,9 @@ def windows(stage, app, output):
     compiler = Path(os.environ["SystemRoot"]) / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
     program = output / f"{NAME}-Windows-x64.exe"
     (stage / "Launcher.cs").write_bytes(stamped("Launcher.cs"))
-    run(compiler, "/nologo", "/target:exe", "/platform:x64", "/optimize+", "/r:System.Windows.Forms.dll", "/r:System.IO.Compression.dll",
-        "/r:System.IO.Compression.FileSystem.dll", f"/win32icon:{PACKAGING / 'icon.ico'}", f"/resource:{payload},Support", f"/out:{program}", stage / "Launcher.cs")
+    run(compiler, "/nologo", "/target:exe", "/platform:x64", "/optimize+", "/r:System.Windows.Forms.dll", "/r:System.Drawing.dll", "/r:System.IO.Compression.dll",
+        "/r:System.IO.Compression.FileSystem.dll", f"/win32icon:{PACKAGING / 'icon.ico'}", f"/resource:{payload},Support", f"/out:{program}", stage / "Launcher.cs",
+        *(PACKAGING / "kit" / name for name in KIT))
     bundle = output / f"{NAME}-Easy-Setup-Windows-x64.zip"
     with zipfile.ZipFile(bundle, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         archive.write(program, program.name)

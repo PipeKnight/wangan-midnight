@@ -48,6 +48,9 @@ jobs:
       - name: Check the input that the Windows program hands on
         if: runner.os == 'Windows'
         run: python -B tests/windows_launcher.py
+      - name: Check the start window and the choice of the folder
+        if: runner.os == 'Windows'
+        run: python -B tests/windows_folder.py
       - name: Check the RecompLauncher profile
         if: runner.os == 'Linux'
         run: |
