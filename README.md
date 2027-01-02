@@ -42,7 +42,7 @@ checksums. GitHub's tool shows where a file comes from:
 gh attestation verify WanganMidnight-Windows-x64.exe --repo PipeKnight/wangan-midnight
 ```
 
-Start it and choose your disc image. On Windows a window asks for it, together with the picture, resolution and controls, and then for the folder of the game's files. The first start builds the game, which took about 10 minutes in my tests and needs about 260 MB, on Windows more for the build tools. A Linux system
+Start it and choose your disc image. On Windows a window asks for it, together with the picture, resolution and controls, and then for the folder of the game's files. The first start builds the game, which took 10 to 20 minutes in my tests and needs about 260 MB, on Windows more for the build tools. A Linux system
 without Clang, CMake, Ninja and the SDL2 development files, such as SteamOS, downloads 320 MB of build tools into the data folder; they take
 1.5 GB there and change nothing in the system. If the data folder's path has characters such as `:` `,` `[` in it, the tools go to
 `~/.local/share/game-build-tools` instead, because CMake cannot work from such a place. If something fails, the newest file in the folder `logs`

@@ -3,14 +3,14 @@
 First written on 23 December 2026, before the first release. Everything below was run headless on Linux x64 with the
 **software renderer** unless noted, from an empty (unformatted) memory card. "Seen" means that a saved capture shows it.
 
-## Next version: the disc image read beside the game
+## 1.1.0: the disc image read beside the game
 
 [disc-beside.patch](../patches/disc-beside.patch) brings a change of [ps2nr](https://github.com/PipeKnight/ps2nr) (commit `dfd8b2b`) into this game's older engine: a thread of its own reads the disc image and
 fetches ahead, so that a disk that is slow for a moment does not stop the picture. The first read at a new place still waits. It is on in a window, except when a recording is played back;
 `PS2_DISC_BESIDE=0` turns it off. The package check builds and runs `ps2discbesidetest`, once plain and once as on a busy computer.
 Compared with 1.0.2 on the real disc (2 January 2027, software renderer): from power-on into the first battle, 9,000 frames with 150 pictures, and over the recorded win of stage 1, 105 pictures. Pictures, sound and the number of cycles are the same.
 
-## Next version: start window and choice of the folder on Windows
+## 1.1.0: start window and choice of the folder on Windows
 
 The Windows program is now the shared start program of [ps2nr](https://github.com/PipeKnight/ps2nr), unchanged in [packaging/kit](../packaging/kit); [Launcher.cs](../packaging/Launcher.cs) holds this game's names and settings.
 It asks for the disc image, picture format, resolution, VSync, input lag, display and controls. The first four settings are lines of `keys.ini`, the same ones that F1 writes, and the window shows what F1 chose last.
@@ -20,9 +20,17 @@ A folder that is or lies in the one of another of my ports is refused, because b
 - [begun-keys.patch](../patches/begun-keys.patch): the window may write `keys.ini` before the first start. The game then makes the whole file with its keys and explanations out of it. `ps2padtest` checks that.
 - A start while the game or its setup is running is refused after 5 seconds with exit code 3. It used to wait for up to 30 minutes on Windows, and without an end elsewhere.
 - The log of a setup that failed ends with the reason, and the window shows it.
-- `tests/windows_folder.py` uses the real windows with a made-up game: first start, settings, later starts, moving, refused folders. It needs Windows.
+- `tests/windows_folder.py` uses the real windows with a made-up game: first start, settings, later starts, moving, refused folders. It needs Windows, and passed on GitHub's machine on 2 January 2027.
 
-## Next version: wide race camera, display settings, patient setup
+**The release check of 1.1.0** on 2 January 2027, on Linux with the real disc and the software renderer:
+
+- Over an installation of the published 1.0.2 in a folder named `home 102 [ä]`: setup in 1,177 seconds with four compilers, 55 vector programs. Card, `keys.ini` with a changed key and the quick save of 1.0.2 unchanged, one build left. The quick save loads; a second start ends with exit code 3.
+- Loading a quick save begins a new recording of the buttons beside it and keeps the old one as `.prev.inputs`, as before.
+- The card of a player with five missions: both versions draw the same 16 pictures up to the mission menu, with the same number of cycles.
+- The signed files: checksums right; the Linux package differs from the one set up above in its version only; the Windows program, its ZIP and the Mac app hold the same support files. The signed AppImage uses the finished setup without compiling, starts with all 14 choices of the launcher profile and makes a whole `keys.ini` out of what the start window wrote.
+- The game as installed above against the installed 1.0.2: the 150 and 105 pictures, the sound and the cycles named below are the same.
+
+## 1.1.0: wide race camera, display settings, patient setup
 
 **State on 2 January 2027:** set up as a whole on Linux from the real disc and driven against 1.0.2.
 
