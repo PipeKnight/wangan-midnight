@@ -21,6 +21,7 @@ using System.Windows.Forms;
 public class GameFolder {
     const int Longest = 110;  // the build tools have paths of up to 145 characters inside this folder, and Windows stops at 260
 
+    public const string About = "About this folder.txt";  // the start program writes it; its first line is the game's title
     const string Unfinished = "unfinished move.txt", Left = "moved away.txt";  // no folder with one of these is an installation
     readonly string title, name;
     readonly long needed, kept;
@@ -81,6 +82,7 @@ public class GameFolder {
 
     bool Ours(string folder) {
         if (Marked(folder, Unfinished) || Marked(folder, Left)) return false;
+        if (Others(folder)) return false;
         if (Card != null && !Marked(folder, Card) && Directory.Exists(folder) && Directory.GetFiles(folder, "*.ps2").Length > 0) return false;
         foreach (string mark in marks) {
             string path = Path.Combine(folder, mark);
@@ -89,22 +91,29 @@ public class GameFolder {
         return false;
     }
 
-    // The folder of another game of this kind that the given one is or lies in, or null. Moved or deleted together with it, this game's files would be gone.
-    // Loose memory cards alone, as an emulator keeps them, are no such folder.
-    string Another(string folder) {
-        if (Card == null || Ours(folder)) return null;
+    // Whether this is the folder of another game of this kind: its text names another one, or it has only other memory cards beside what every such game
+    // leaves. Loose memory cards alone, as an emulator keeps them, are no such folder.
+    bool Others(string folder) {
+        if (!Directory.Exists(folder) || Marked(folder, Unfinished) || (Card != null && Marked(folder, Card))) return false;
+        if (Marked(folder, About)) {
+            string first;
+            using (var file = new StreamReader(Path.Combine(folder, About))) first = (file.ReadLine() ?? "").Trim();
+            if (first.Length > 0 && first != title) return true;
+        }
+        return Card != null && Directory.GetFiles(folder, "*.ps2").Length > 0 &&
+            (Marked(folder, "keys.ini") || Marked(folder, "disc.txt") || Directory.Exists(Path.Combine(folder, "cache")));
+    }
+
+    // Why a folder that is or lies in the one of another game cannot be used, or null. Moved or deleted together with it, this game's files would be gone.
+    string Foreign(string folder) {
         for (string at = folder.TrimEnd('\\'); !String.IsNullOrEmpty(at) && Path.GetPathRoot(at).Length < at.Length; at = Path.GetDirectoryName(at)) {
             try {
-                if (Directory.Exists(at) && !Marked(at, Card) && !Marked(at, Unfinished) && Directory.GetFiles(at, "*.ps2").Length > 0 &&
-                    (Marked(at, "keys.ini") || Marked(at, "disc.txt") || Directory.Exists(Path.Combine(at, "cache")))) return at;
+                if (at == folder && Ours(at)) return null;
+                if (Others(at)) return "These are the files of another game: " + at;
+            } catch (IOException) {
             } catch (UnauthorizedAccessException) {}  // a folder above that only others may read
         }
         return null;
-    }
-
-    string Foreign(string folder) {
-        string other = Another(folder);
-        return other == null ? null : "These are the files of another game: " + other;
     }
 
     string Noted() {

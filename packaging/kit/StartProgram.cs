@@ -34,7 +34,7 @@ public class StartProgram {
     public const int Failed = 1, Running = 3, NeedTools = 8;  // exit codes, of tools\desktop.py too
 
     readonly string title, variable, card, expected;
-    readonly string[] programs;
+    readonly string[] programs, serials;
 
     // For the game to fill in
     public string Kinds = "*.iso";                     // the disc images that "Browse..." shows
@@ -54,7 +54,8 @@ public class StartProgram {
     public Func<Keys> Held = () => Control.ModifierKeys;
 
     // files: the name of the game's folder. variable: the first part of the names of the game's environment variables. card: the memory card's file.
-    // expected: the right disc in words. programs: what the accepted discs start, such as SLES_000.00. The space is what my ports needed with their
+    // expected: the right disc in words. programs: what the accepted discs start, such as SLES_000.00,
+    // and behind a | the serial number where it does not follow from that: LOADER.00|SLES-00000. The space is what my ports needed with their
     // build tools: 2.5 GB for the setup, half a GB afterwards.
     public StartProgram(string title, string files, string variable, string card, string expected, params string[] programs)
         : this(title, files, variable, card, 2560L << 20, 512L << 20, expected, programs) {}
@@ -64,7 +65,8 @@ public class StartProgram {
         this.variable = variable;
         this.card = card;
         this.expected = expected;
-        this.programs = programs;
+        this.programs = Array.ConvertAll(programs, program => program.Split('|')[0]);
+        serials = Array.ConvertAll(programs, program => program.Contains("|") ? program.Split('|')[1] : program.ToUpperInvariant().Replace('_', '-').Replace(".", ""));
         name = files;
         Folder = new GameFolder(title, files, needed, kept, "cache", card, "keys.ini", "disc.txt") {Card = card};
         Message = (text, choice) => MessageBox.Show(text, title, choice ? MessageBoxButtons.OKCancel : MessageBoxButtons.OK) != DialogResult.Cancel;
@@ -205,9 +207,11 @@ public class StartProgram {
 
     // play: only what a finished game needs
     void Install(string portable, bool play) {
-        string powershell = Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"), reason = Path.Combine(tmp, "reason.txt"), key;
+        string powershell = Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"), reason = Path.Combine(tmp, "reason.txt"), fetched = Path.Combine(tmp, "fetched.txt"), key;
         Environment.SetEnvironmentVariable("PSModulePath", Path.Combine(Path.GetDirectoryName(powershell), "Modules"));  // those of PowerShell 7 do not load there
         Environment.SetEnvironmentVariable("SETUP_REASON", reason);
+        Environment.SetEnvironmentVariable("SETUP_FETCHED", fetched);
+        File.Delete(fetched);
         using (var hash = SHA256.Create()) key = BitConverter.ToString(hash.ComputeHash(Encoding.UTF8.GetBytes(Path.GetFullPath(portable).ToUpperInvariant())));
         int status;
         using (var gate = new Mutex(false, @"Local\" + name + ".Tools." + key)) {  // two first starts at once must not unpack into the same folder
@@ -218,7 +222,7 @@ public class StartProgram {
                 }
             } catch (AbandonedMutexException) {}
             try {
-                var options = new List<string> {"-NoProfile", "-NonInteractive", "-ExecutionPolicy", "RemoteSigned", "-File", Path.Combine(tmp, "portable.ps1"), "-Dir", portable};
+                var options = new List<string> {"-NoProfile", "-NonInteractive", "-ExecutionPolicy", "RemoteSigned", "-File", Path.Combine(tmp, "portable.ps1"), "-Dir", portable, "-ForGame"};
                 if (play) options.Add("-Play");
                 status = Start(powershell, options, false);
             } finally {
@@ -227,6 +231,8 @@ public class StartProgram {
         }
         if (status != 0) throw new InvalidOperationException("The build tools could not be installed" +
             (File.Exists(reason) ? ": " + File.ReadAllText(reason) : " (PowerShell ended with code " + status + "); see the messages above."));
+        // The part of the bar that the tools took, when any had to be fetched: the setup goes on from there
+        Environment.SetEnvironmentVariable(variable + "_SETUP_FROM", File.Exists(fetched) ? File.ReadAllText(fetched).Trim() : null);
     }
 
     // --- the start ---
@@ -344,7 +350,8 @@ public class StartProgram {
                 throw new InvalidDataException(wrong);
             }
             if (args.Contains("--inspect-disc")) {
-                Console.WriteLine(DiscImage.Read(disc).Program.ToUpperInvariant().Replace('_', '-').Replace(".", ""));
+                string starts = DiscImage.Read(disc).Program;
+                Console.WriteLine(serials[Array.FindIndex(programs, program => String.Equals(program, starts, StringComparison.OrdinalIgnoreCase))]);
                 return 0;
             }
             if (interactive) {
@@ -355,7 +362,7 @@ public class StartProgram {
                 }
                 Directory.CreateDirectory(data);
                 File.WriteAllText(Path.Combine(data, "disc.txt"), disc);
-                File.WriteAllText(Path.Combine(data, "About this folder.txt"), About);
+                File.WriteAllText(Path.Combine(data, GameFolder.About), About);
                 string unkept = window.Save(Path.Combine(data, "start.txt"), Path.Combine(data, "keys.ini"));
                 if (unkept != null) Console.Error.WriteLine(unkept);
             }
@@ -417,7 +424,7 @@ public class StartProgram {
             if (code != NeedTools || !play || direct) break;
             string again = "The game has to be compiled again, because of an update or because its files changed. That needs " + Download + " from the internet.";
             Console.WriteLine(again);
-            Console.WriteLine("progress 0.01 Downloading " + Download);
+            Console.WriteLine("progress 0.00 Downloading " + Download);
             if (interactive && !Message(again + "\n\nMemory card, keys and quick saves stay as they are.", true)) return 0;
             play = false;
         }

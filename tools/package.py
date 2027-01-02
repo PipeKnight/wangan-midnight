@@ -53,6 +53,11 @@ def portable_installer(source):
     script = script[:script.index("function Write-EnvFiles")] + script[script.index("function Show-Version"):]
     script = "\n".join(line for line in script.splitlines() if not line.strip().startswith(
         ("Write-EnvFiles", "Show-Version 'bash'", "Show-Version 'busybox'", "Say 'Next:", "Say '  bash ")))
+    # The start program names these two. This older installer fetches the same four tools either way.
+    last = "    [switch]$ForApp\n)"
+    if script.count(last) != 1:
+        raise RuntimeError("The options of the runtime's tool installer have changed")
+    script = script.replace(last, "    [switch]$ForApp,\n    [switch]$ForGame,\n    [switch]$Play\n)")
     # All commands are from these two modules. Loaded by name first: otherwise Windows PowerShell looks through every module of the computer for the first
     # command, at every start of the game. From ps2nr f8e0c26.
     quiet = "$ProgressPreference = 'SilentlyContinue'\n"

@@ -12,7 +12,7 @@ Compared with 1.0.2 on the real disc (2 January 2027, software renderer): from p
 
 ## Next version: start window and choice of the folder on Windows
 
-The Windows program is now the shared start program of [ps2nr](https://github.com/PipeKnight/ps2nr), in [packaging/kit](../packaging/kit); [Launcher.cs](../packaging/Launcher.cs) holds this game's names and settings.
+The Windows program is now the shared start program of [ps2nr](https://github.com/PipeKnight/ps2nr), unchanged in [packaging/kit](../packaging/kit); [Launcher.cs](../packaging/Launcher.cs) holds this game's names and settings.
 It asks for the disc image, picture format, resolution, VSync, input lag, display and controls. The first four settings are lines of `keys.ini`, the same ones that F1 writes, and the window shows what F1 chose last.
 The first start asks where the files go. An installation in `%LOCALAPPDATA%` goes on without that question.
 A folder that is or lies in the one of another of my ports is refused, because both would be moved or deleted together.
