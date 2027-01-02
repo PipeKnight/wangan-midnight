@@ -47,6 +47,7 @@ class Report {
     }
 }"""
 INSTALLER = """param($Dir)
+Import-Module Microsoft.PowerShell.Management, Microsoft.PowerShell.Utility
 New-Item -ItemType Directory -Force "$Dir/python", "$Dir/cmake/bin" | Out-Null
 Copy-Item -LiteralPath $env:TEST_PYTHON "$Dir/python/python.exe"
 exit 0
@@ -227,7 +228,7 @@ def first(temp, other, report, disc, note, usual, built):
     run.choose_disc(disc)
     field, buttons, said = run.folder()
     check("the first start suggests a folder beside the program", text(field) == str(beside), text(field))
-    check("it says how much space is needed and free", "about 2.2 GB" in said() and "3.0 GB free" in said() and "Free on " + beside.drive in said(), said())
+    check("it says how much space is needed and free", "about 2.3 GB" in said() and "3.0 GB free" in said() and "Free on " + beside.drive in said(), said())
     if os.environ.get("TEST_PICTURE"):
         time.sleep(float(os.environ["TEST_PICTURE"]))
     run.press(buttons["Cancel"])
@@ -353,12 +354,15 @@ def moving_parts(temp, other, report, disc, note, usual, built):
     full = other / "Full"
     full.mkdir()
     (full / "photo.jpg").write_text("not ours")
+    (full / "Mcd001.ps2").write_text("a loose card, as an emulator keeps it")
     moving(usual / "inner", "a folder inside the old one is refused", False, message="inside the other")
     foreign = other / "AnotherGameRecomp"
     foreign.mkdir()
     for name in ("AnotherGame.ps2", "keys.ini"):
         (foreign / name).write_text("of another game")
     moving(foreign, "the folder of another port is refused", False, message="another game")
+    moving(foreign / "new/one", "and so is a new folder in it", False, message="another game")
+    check("nothing is left there", sorted(os.listdir(foreign)) == ["AnotherGame.ps2", "keys.ini"], os.listdir(foreign))
     moving(other / ("long" * 40), "a path that is too long is refused", False, message="too long")
     locked = temp / "locked"
     if not WINE:
@@ -371,7 +375,7 @@ def moving_parts(temp, other, report, disc, note, usual, built):
             handle.seek(0)
             msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
             got = Program(alone / "Game.exe", report, "--move", full).end()
-            check("while the game runs nothing is moved", got[0] and "still running" in got[-1] and (usual / CARD).exists() and os.listdir(full) == ["photo.jpg"], (got[0], got[-1]))
+            check("while the game runs nothing is moved", got[0] and "still running" in got[-1] and (usual / CARD).exists() and sorted(os.listdir(full)) == ["Mcd001.ps2", "photo.jpg"], (got[0], got[-1]))
             handle.seek(0)
             msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
         (usual / "cache/setup/setup.lock").unlink()
@@ -431,6 +435,8 @@ def moving_parts(temp, other, report, disc, note, usual, built):
     check("the window for moving names both folders and suggests one beside the program", str(there) in said() and text(field) == str(alone / NAME), (text(field), said()))
     run.write(field, there)
     check("moving to the same place is refused", not enabled(buttons["Move the files"]) and "already there" in said(), said())
+    run.write(field, foreign)
+    check("the window refuses the folder of another port too", not enabled(buttons["Move the files"]) and "another game" in said(), said())
     run.write(field, alone / NAME)
     before = tree(there)
     run.press(buttons["Move the files"])

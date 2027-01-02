@@ -53,6 +53,12 @@ def portable_installer(source):
     script = script[:script.index("function Write-EnvFiles")] + script[script.index("function Show-Version"):]
     script = "\n".join(line for line in script.splitlines() if not line.strip().startswith(
         ("Write-EnvFiles", "Show-Version 'bash'", "Show-Version 'busybox'", "Say 'Next:", "Say '  bash ")))
+    # All commands are from these two modules. Loaded by name first: otherwise Windows PowerShell looks through every module of the computer for the first
+    # command, at every start of the game. From ps2nr f8e0c26.
+    quiet = "$ProgressPreference = 'SilentlyContinue'\n"
+    if script.count(quiet) != 1:
+        raise RuntimeError("The beginning of the runtime's tool installer has changed")
+    script = script.replace(quiet, quiet + "Import-Module Microsoft.PowerShell.Management, Microsoft.PowerShell.Utility\n")
     # The reason of a failure for the start program: a launcher shows only the last lines.
     say = '        Write-Host "ERROR: $($_.Exception.Message)" -ForegroundColor Red\n'
     if script.count(say) != 1:

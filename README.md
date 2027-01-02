@@ -51,7 +51,7 @@ says why.
 Later starts go straight to the game. A new version builds the game once more and keeps memory card, keys and quick saves. Keep the image where it is. Memory card, keys, quick saves and logs are kept in the data folder: on Windows the one you chose, on Linux
 `~/.local/share/WanganMidnightRecomp`, on a Mac `~/Library/Application Support/WanganMidnightRecomp`.
 
-**The folder on Windows.** Everything of the game is in this one folder: memory card, keys, quick saves, logs, build tools and the compiled game, 1.6 GB, or 2.2 GB with a `.bin` image. The first start suggests a folder beside the program.
+**The folder on Windows.** Everything of the game is in this one folder: memory card, keys, quick saves, logs, build tools and the compiled game, about 1.6 GB, or 2.3 GB with a `.bin` image. The first start suggests a folder beside the program.
 An installation of an earlier version stays where it is, in `%LOCALAPPDATA%\WanganMidnightRecomp`. Hold Shift while you start the program, or use `--move`, to move the files, to another drive too. `--where` lists the places.
 Hold Ctrl, or use `--settings`, to see the start window again after you switched it off. RecompLauncher chooses the folder itself and shows none of these windows.
 
@@ -88,8 +88,8 @@ The runtime is [ps2-native-recomp](https://github.com/exoteric33/ps2-native-reco
 pinned revision plus the [patch stack](patches/order.txt) shared with my other PS2 ports. Several patches bring later upstream work
 (MIT) to that revision; each file names its source. See [patches/LICENSE](patches/LICENSE). MIT licence.
 
-The start window on Windows, the choice of the folder and the check of the disc image are the unchanged files of my
-[ps2nr](https://github.com/PipeKnight/ps2nr) at the commit in [packaging/kit/COMMIT](packaging/kit/COMMIT) (MIT).
+The start window on Windows, the choice of the folder and the check of the disc image are files of my
+[ps2nr](https://github.com/PipeKnight/ps2nr) at the commit in [packaging/kit/COMMIT](packaging/kit/COMMIT) (MIT), which also says what is changed here.
 
 The button layouts of controllers that SDL does not know come from the community's
 [SDL_GameControllerDB](https://github.com/mdqinc/SDL_GameControllerDB) at commit `70f82c2cf9390c3f0add552eb36b60d360c4f91d`, unchanged, under the

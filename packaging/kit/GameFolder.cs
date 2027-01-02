@@ -89,6 +89,24 @@ public class GameFolder {
         return false;
     }
 
+    // The folder of another game of this kind that the given one is or lies in, or null. Moved or deleted together with it, this game's files would be gone.
+    // Loose memory cards alone, as an emulator keeps them, are no such folder.
+    string Another(string folder) {
+        if (Card == null || Ours(folder)) return null;
+        for (string at = folder.TrimEnd('\\'); !String.IsNullOrEmpty(at) && Path.GetPathRoot(at).Length < at.Length; at = Path.GetDirectoryName(at)) {
+            try {
+                if (Directory.Exists(at) && !Marked(at, Card) && !Marked(at, Unfinished) && Directory.GetFiles(at, "*.ps2").Length > 0 &&
+                    (Marked(at, "keys.ini") || Marked(at, "disc.txt") || Directory.Exists(Path.Combine(at, "cache")))) return at;
+            } catch (UnauthorizedAccessException) {}  // a folder above that only others may read
+        }
+        return null;
+    }
+
+    string Foreign(string folder) {
+        string other = Another(folder);
+        return other == null ? null : "These are the files of another game: " + other;
+    }
+
     string Noted() {
         try {
             string folder = File.ReadAllText(Note).Trim();
@@ -167,7 +185,7 @@ public class GameFolder {
             string cloud = Environment.GetEnvironmentVariable(variable);
             if (!String.IsNullOrEmpty(cloud) && Within(Long(Program), Long(cloud))) stays = false;
         }
-        return stays && Problem(Beside, needed) == null && Writable(Beside) ? Beside : Usual;
+        return stays && Problem(Beside, needed) == null && Foreign(Beside) == null && Writable(Beside) ? Beside : Usual;
     }
 
     // The folder for what the player typed or picked: never loose files among others, so that deleting the folder removes the game and nothing else.
@@ -222,7 +240,7 @@ public class GameFolder {
                 string problem, folder = null;
                 try {
                     folder = Fitting(place.Text);
-                    problem = Problem(folder, from == null && !Ours(folder) ? needed : 0) ??
+                    problem = Problem(folder, from == null && !Ours(folder) ? needed : 0) ?? Foreign(folder) ??
                         (from != null ? Unmovable(from, folder) : Empty(folder) || Ours(folder) ? null : "There are already other files in " + folder);
                 } catch (Exception e) {
                     problem = Said(e);
@@ -325,7 +343,7 @@ public class GameFolder {
     // Moves the files. Until the new folder is complete and remembered, the old one stays as it is and an error takes the new one away again.
     // Returns the target, which has the game's own folder name added if the given one holds other files.
     public string Move(string from, string typed, Action<string> say) {
-        string to = Fitting(typed), problem = Problem(to, 0) ?? Unmovable(from, to);
+        string to = Fitting(typed), problem = Problem(to, 0) ?? Foreign(to) ?? Unmovable(from, to);
         if (problem == null && !Writable(to)) problem = "No files can be made in " + to;
         if (problem != null) throw new IOException(problem);
         string cache = Path.Combine(from, "cache"), moved = Path.Combine(to, "cache");

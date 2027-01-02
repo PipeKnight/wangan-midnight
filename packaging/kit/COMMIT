@@ -1,1 +1,2 @@
-https://github.com/PipeKnight/ps2nr 1da22486af2c40725d44db8b07d5d53166d99d09, scripts/, unchanged, MIT licence (PipeKnight)
+https://github.com/PipeKnight/ps2nr 1da22486af2c40725d44db8b07d5d53166d99d09, scripts/, MIT licence (PipeKnight)
+Changed here: GameFolder.cs refuses a folder that is or lies in the one of another game of this kind (Another, Foreign).
