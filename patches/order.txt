@@ -115,3 +115,5 @@ f1-display-settings.patch
 auto-compiling.patch
 wide-race.patch
 begun-keys.patch
+strict-vsync.patch
+screen-awake.patch

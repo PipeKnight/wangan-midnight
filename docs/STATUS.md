@@ -3,6 +3,14 @@
 First written on 23 December 2026, before the first release. Everything below was run headless on Linux x64 with the
 **software renderer** unless noted, from an empty (unformatted) memory card. "Seen" means that a saved capture shows it.
 
+## Next version (not released)
+
+- [strict-vsync.patch](../patches/strict-vsync.patch): F1 offers VSync off, on and strict. Strict is for a screen that still tears with VSync on. It costs some more delay, and on a screen slower than the game the game slows down too. In the start window and in RecompLauncher, On is already the strict kind.
+- [screen-awake.patch](../patches/screen-awake.patch): the screen may sleep while the game is minimized, and five minutes after the last input while its menu is open.
+- Linux: a compiler that is slow to answer on a busy computer is not taken for a missing one. The setup then fetched build tools for nothing.
+
+Both patches come from ps2nr. Not seen in the game yet.
+
 ## 1.1.0: the disc image read beside the game
 
 [disc-beside.patch](../patches/disc-beside.patch) brings a change of [ps2nr](https://github.com/PipeKnight/ps2nr) (commit `dfd8b2b`) into this game's older engine: a thread of its own reads the disc image and

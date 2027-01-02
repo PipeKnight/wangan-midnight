@@ -78,6 +78,11 @@ class LinuxTools(unittest.TestCase):
         with mock.patch.object(tools, "system_tools", return_value=list(missing)), contextlib.redirect_stdout(io.StringIO()):
             return tools.provide(self.temp / NAME, lambda part, text: self.lines.append((part, text)))
 
+    def test_slow_compiler_is_not_missing(self):
+        late = tools.subprocess.TimeoutExpired("clang++", 900)
+        with mock.patch.object(tools.shutil, "which", return_value="/usr/bin/tool"), mock.patch.object(tools.subprocess, "run", side_effect=late):
+            self.assertEqual(tools.system_tools(), [])
+
     def test_a_system_with_tools_fetches_nothing(self):
         path = os.environ["PATH"]
         self.assertFalse(self.provide(missing=()))
