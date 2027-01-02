@@ -12,7 +12,7 @@ Compared with 1.0.2 on the real disc (2 January 2027, software renderer): from p
 
 ## Next version: wide race camera, display settings, patient setup
 
-**State on 2 January 2027:** the engine is built with it and driven on Linux with the translated game of 1.0.2. The whole setup is still to be run.
+**State on 2 January 2027:** set up as a whole on Linux from the real disc and driven against 1.0.2.
 
 - **Picture format** ([wide-race.patch](../patches/wide-race.patch)), wished for by a player: 4:3 as before, the whole picture at 16:9, or a wide race camera for windows up to 32:9. F1, Display settings, or `--wide-camera`. Off at first.
   The race keeps two views in memory, 640x224 and 640x112, 2,144 bytes apart, exactly as Tokyo Xtreme Racer: Zero. The width of the first one is 1.0; with 0.75 written there, released 1.0.2 drew the first battle
@@ -33,7 +33,10 @@ Compared with 1.0.2 on the real disc (2 January 2027, software renderer): from p
 | 16:9 in Time Attack, mission 1 up to its result menu, pause and back | the same |
 | F1 in a window during the battle, drawn by a software Vulkan | 4:3, 16:9 stretched, wide camera and back to 4:3 change at once, and `keys.ini` keeps each choice |
 
-**Open:** the whole setup with this version; a real graphics card; a real Windows PC; the later stages with the wide camera.
+**The whole setup** with the real disc took 719 seconds with four compilers on a busy computer and prepared 55 vector programs, as many as 1.0.2. The installed game against the installed 1.0.2, from power-on into the first battle and
+over the recorded win: 150 and 105 pictures, the sound and the number of cycles are the same.
+
+**Open:** a real graphics card; a real Windows PC; the later stages with the wide camera.
 
 ## Disc
 
